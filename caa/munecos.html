@@ -310,6 +310,62 @@ body.caa-contraste .caa-letra, body.caa-contraste .caa-barra .btn-icono { backgr
     .pie-tab { display: none; }
   }
 </style>
+<style>
+  /* ── Muñeco en la pantalla ── */
+  .escenario { display: none; }
+  body.modo-pantalla .escenario { display: block; position: relative; border-radius: 24px; overflow: hidden; background: radial-gradient(circle at 50% 30%, #FFF8EC, #FCE7CF 70%); border: 2px solid var(--border); transition: background .6s; min-height: 0; }
+  body.modo-pantalla .escenario::after { content: ''; position: absolute; left: 0; right: 0; bottom: 0; height: 16%; background: #F2D3AE; z-index: 0; }
+  .escenario.noche { background: radial-gradient(circle at 50% 30%, #3B3F7A, #1E2148 75%) !important; }
+  .escenario.noche::after { background: #2A2D5C !important; }
+  .munyeco { position: absolute; inset: 4% 8% 2%; z-index: 1; display: flex; align-items: flex-end; justify-content: center; }
+  .munyeco svg { height: 100%; width: auto; max-width: 100%; }
+  .munyeco .piel { fill: #FFD9B8; }
+  #m-mejillas circle { fill: #F8A5A5; opacity: .7; transition: fill .3s; }
+  .escenario.fiebre #m-mejillas circle { fill: #E53935; opacity: .85; }
+  .escenario.frio .munyeco .piel { fill: #E3ECFF; }
+  .escenario.calor .munyeco .piel { fill: #FFC4A8; }
+  .escenario.mojado .munyeco svg { filter: drop-shadow(0 0 6px #81D4FA); }
+  .escenario.peste::before { content: '〰️〰️'; position: absolute; left: 50%; top: 70%; transform: translateX(-50%); font-size: clamp(22px, 5vh, 40px); z-index: 3; animation: peste 1.2s ease-in-out infinite alternate; filter: hue-rotate(60deg); }
+  @keyframes peste { to { transform: translate(-50%, -14px); opacity: .6; } }
+  .munyeco.niega { animation: niega .8s ease-in-out; }
+  @keyframes niega { 20%, 60% { transform: rotate(-6deg); } 40%, 80% { transform: rotate(6deg); } }
+  .munyeco.tiembla { animation: tiembla .9s linear; }
+  @keyframes tiembla { 10%, 30%, 50%, 70%, 90% { transform: translateX(-4px); } 20%, 40%, 60%, 80% { transform: translateX(4px); } }
+  .obj { position: absolute; z-index: 4; font-size: clamp(34px, 9vh, 76px); transform: translate(-50%, -50%); pointer-events: none; }
+  .obj.aparece { animation: aparece 1.9s ease-out forwards; }
+  @keyframes aparece { 0% { transform: translate(-50%, -50%) scale(.3); opacity: 0; } 15% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; } }
+  .obj.a-la-boca { animation: boca 1.6s ease-in-out forwards; }
+  @keyframes boca { 0% { transform: translate(60%, 40%) rotate(20deg); opacity: 0; } 25% { opacity: 1; transform: translate(-10%, -30%) rotate(-30deg); } 80% { opacity: 1; transform: translate(-10%, -30%) rotate(-40deg); } 100% { opacity: 0; } }
+  .obj.frota { animation: frota 1.6s ease-in-out forwards; }
+  @keyframes frota { 0%, 100% { opacity: 0; } 15%, 85% { opacity: 1; } 30%, 60% { transform: translate(-80%, -50%); } 45%, 75% { transform: translate(-20%, -50%); } }
+  .obj.sube { animation: sube 1.5s ease-out forwards; font-size: clamp(24px, 6vh, 48px); }
+  @keyframes sube { 0% { opacity: 0; transform: translate(-50%, 0) scale(.5); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -90px) scale(1.1); } }
+  .obj.flota { animation: flota 2.6s ease-in-out forwards; }
+  @keyframes flota { 0%, 100% { opacity: 0; } 10%, 90% { opacity: 1; } 50% { transform: translate(-50%, -60%) rotate(8deg); } }
+  .bocadillo { position: absolute; top: 3%; left: 50%; transform: translateX(-50%); background: white; border: 2px solid var(--border); border-radius: 16px; padding: .35rem .9rem; font-weight: 800; font-size: clamp(13px, 2.4vh, 20px); color: var(--ink); z-index: 5; white-space: nowrap; max-width: 94%; overflow: hidden; text-overflow: ellipsis; opacity: 0; }
+  .bocadillo.ver { animation: bocadillo 2.8s ease-out forwards; }
+  @keyframes bocadillo { 0% { opacity: 0; transform: translate(-50%, 8px); } 10%, 85% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; } }
+
+  /* Disposición: muñeco a la izquierda, tablero a la derecha */
+  body.modo-pantalla #tablero-sec { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.5fr); grid-template-areas: "pest pest" "esc tab" "pie pie"; gap: .6rem .9rem; }
+  body.modo-pantalla .pestanas { grid-area: pest; }
+  body.modo-pantalla .escenario { grid-area: esc; height: calc(100vh - 215px); max-height: 640px; }
+  body.modo-pantalla .tablero { grid-area: tab; }
+  body.modo-pantalla .pie-tab { grid-area: pie; }
+  body.modo-pantalla .mensaje { display: none; }
+  body.modo-pantalla .tablero .scan-fila { grid-template-columns: repeat(4, 1fr); }
+  body.modo-pantalla .tablero .picto { height: calc((100vh - 215px - 3 * .45rem) / 4); max-height: 160px; }
+  @media (max-width: 700px) and (orientation: portrait) {
+    body.modo-pantalla #tablero-sec { grid-template-columns: 1fr; grid-template-areas: "pest" "esc" "tab" "pie"; }
+    body.modo-pantalla .escenario { height: 34vh; }
+    body.modo-pantalla .tablero .picto { height: calc((66vh - 250px) / 4); min-height: 56px; }
+  }
+  @media (max-height: 520px) {
+    body.modo-pantalla .escenario { height: calc(100vh - 134px); }
+    body.modo-pantalla .tablero .picto { height: calc((100vh - 134px - 3 * .25rem) / 4); }
+    body.modo-pantalla .tablero { gap: .25rem; }
+  }
+</style>
 
 </head>
 <body>
@@ -322,6 +378,11 @@ body.caa-contraste .caa-letra, body.caa-contraste .caa-barra .btn-icono { backgr
       <span class="lbl">Nuestro muñeco es…</span>
       <div class="seg" id="op-genero"><button data-v="o">👦 un muñeco</button><button data-v="a">👧 una muñeca</button></div>
       <small>Cambia las palabras: «está sucio / sucia», «qué guapo / guapa».</small>
+    </div>
+    <div class="grupo-op">
+      <span class="lbl">¿Cómo jugamos?</span>
+      <div class="seg" id="op-modo"><button data-v="real">🧸 Con un muñeco de verdad</button><button data-v="pantalla">📱 Con el muñeco de la pantalla</button></div>
+      <small>En la pantalla, el muñeco hace lo que el niño toca: si toca «biberón», bebe; si toca «caca», se le mancha el pañal.</small>
     </div>
     <div class="grupo-op">
       <span class="lbl">Imprimir</span>
@@ -339,6 +400,7 @@ body.caa-contraste .caa-letra, body.caa-contraste .caa-barra .btn-icono { backgr
 
 <section id="tablero-sec" hidden data-scan-raiz>
   <div class="pestanas no-barrido" id="pestanas" role="tablist" aria-label="Escenas"></div>
+  <div class="escenario" id="escenario" aria-live="polite"><div class="munyeco" id="munyeco"></div><div class="bocadillo" id="bocadillo"></div></div>
   <div class="mensaje scan-fila" aria-label="Frase">
     <div class="frase" id="frase" aria-live="polite"><span class="vacio-txt">Toca los pictogramas para hablar del muñeco</span></div>
     <div class="acc-msg">
@@ -350,7 +412,7 @@ body.caa-contraste .caa-letra, body.caa-contraste .caa-barra .btn-icono { backgr
   <div class="tablero" id="tablero"></div>
   <div class="pie-tab no-barrido">
     <p class="pista" id="pista"></p>
-    <div class="nav-m"><button class="adulto" id="imp-esta">🖨️ Imprimir</button><button class="adulto" id="salir">🏠 Escenas</button></div>
+    <div class="nav-m"><button class="adulto" id="cambiar-modo"></button><button class="adulto" id="imp-esta">🖨️ Imprimir</button><button class="adulto" id="salir">🏠 Escenas</button></div>
   </div>
 </section>
 
@@ -1077,6 +1139,186 @@ body.caa-contraste .caa-letra, body.caa-contraste .caa-barra .btn-icono { backgr
 
 </script>
 <script>
+/* ════════════════ El muñeco de la pantalla ════════════════
+   Un bebé dibujado (SVG propio) con capas que se encienden según lo que toca el niño. */
+var MUNYECO_SVG = '<svg viewBox="0 0 300 430" aria-hidden="true">' +
+  '<g id="m-banera"><path d="M18 300 H282 V350 Q282 412 220 412 H80 Q18 412 18 350Z" fill="#8FD3EE"/><rect x="10" y="292" width="280" height="18" rx="9" fill="#B9E6F7"/><g class="espuma" fill="#fff"><circle cx="60" cy="300" r="16"/><circle cx="90" cy="292" r="20"/><circle cx="130" cy="298" r="15"/><circle cx="175" cy="294" r="19"/><circle cx="215" cy="298" r="16"/><circle cx="248" cy="293" r="18"/></g></g>' +
+  /* piernas y pies */
+  '<g id="m-piernas"><ellipse cx="117" cy="358" rx="27" ry="46" class="piel"/><ellipse cx="183" cy="358" rx="27" ry="46" class="piel"/><ellipse cx="112" cy="404" rx="24" ry="14" class="piel"/><ellipse cx="188" cy="404" rx="24" ry="14" class="piel"/></g>' +
+  '<g id="m-pantalon" class="prenda"><path d="M90 318 H210 L212 392 H160 L150 340 L140 392 H88Z" fill="#3F7FD0"/></g>' +
+  '<g id="m-pijama-p" class="prenda"><path d="M90 318 H210 L212 396 H160 L150 340 L140 396 H88Z" fill="#B9A6EC"/><path d="M95 340 H140 M95 362 H140 M160 340 H207 M160 362 H207 M95 384 H140 M160 384 H207" stroke="#fff" stroke-width="7" opacity=".7"/></g>' +
+  '<g id="m-calcetines" class="prenda" fill="#fff" stroke="#ddd" stroke-width="2"><ellipse cx="112" cy="402" rx="26" ry="15"/><ellipse cx="188" cy="402" rx="26" ry="15"/></g>' +
+  '<g id="m-zapatos" class="prenda" fill="#E53935"><path d="M86 400 Q88 386 112 386 Q138 386 138 404 Q138 418 112 418 Q86 418 86 400Z"/><path d="M162 404 Q162 386 188 386 Q212 386 214 400 Q214 418 188 418 Q162 418 162 404Z"/></g>' +
+  /* tronco */
+  '<rect x="86" y="208" width="128" height="122" rx="52" class="piel"/>' +
+  '<g id="m-panal"><path d="M88 286 Q150 300 212 286 L214 322 Q150 360 86 322Z" fill="#fff" stroke="#D5DDE2" stroke-width="3"/><ellipse id="m-caca" cx="150" cy="322" rx="30" ry="13" fill="#8D6E63"/><ellipse id="m-pis" cx="150" cy="318" rx="34" ry="15" fill="#FFE066" opacity=".85"/></g>' +
+  '<g id="m-camiseta" class="prenda"><path d="M84 236 Q86 206 120 204 H180 Q214 206 216 236 V296 Q150 312 84 296Z" fill="#E8505B"/><path d="M128 204 Q150 222 172 204" fill="none" stroke="#fff" stroke-width="5"/></g>' +
+  '<g id="m-pijama-t" class="prenda"><path d="M84 236 Q86 206 120 204 H180 Q214 206 216 236 V300 Q150 316 84 300Z" fill="#B9A6EC"/><path d="M90 232 H210 M88 256 H212 M88 280 H212" stroke="#fff" stroke-width="7" opacity=".7"/><circle cx="150" cy="236" r="5" fill="#fff"/><circle cx="150" cy="262" r="5" fill="#fff"/></g>' +
+  '<g id="m-abrigo" class="prenda"><path d="M80 232 Q82 202 118 200 H182 Q218 202 220 232 V306 Q150 320 80 306Z" fill="#2E9D6B"/><path d="M150 206 V312" stroke="#1E6E4B" stroke-width="4"/><circle cx="138" cy="236" r="6" fill="#FDD835"/><circle cx="138" cy="264" r="6" fill="#FDD835"/><circle cx="138" cy="292" r="6" fill="#FDD835"/></g>' +
+  '<g id="m-babero" class="prenda"><path d="M112 206 Q150 196 188 206 Q192 262 150 272 Q108 262 112 206Z" fill="#FFF3B0" stroke="#F2C94C" stroke-width="3"/><circle cx="150" cy="240" r="9" fill="#F2994A"/></g>' +
+  /* brazos */
+  '<g id="m-brazos"><ellipse cx="72" cy="254" rx="20" ry="46" transform="rotate(18 72 254)" class="piel brazo"/><ellipse cx="228" cy="254" rx="20" ry="46" transform="rotate(-18 228 254)" class="piel brazo"/><circle cx="62" cy="296" r="17" class="piel"/><circle cx="238" cy="296" r="17" class="piel"/></g>' +
+  '<g id="m-mangas" class="prenda"><ellipse cx="74" cy="244" rx="22" ry="32" transform="rotate(18 74 244)" class="color-manga"/><ellipse cx="226" cy="244" rx="22" ry="32" transform="rotate(-18 226 244)" class="color-manga"/></g>' +
+  /* cabeza */
+  '<circle cx="64" cy="136" r="18" class="piel"/><circle cx="236" cy="136" r="18" class="piel"/>' +
+  '<circle cx="150" cy="128" r="90" class="piel"/>' +
+  '<path d="M66 112 Q72 40 150 38 Q228 40 234 112 Q212 76 176 72 Q186 92 168 98 Q160 70 130 74 Q104 78 88 96 Q76 100 66 112Z" fill="#7A4E2D"/>' +
+  '<g id="m-lazo"><path d="M190 52 L222 34 L224 70Z M190 52 L160 34 L158 70Z" fill="#F06292"/><circle cx="190" cy="52" r="9" fill="#EC407A"/></g>' +
+  '<g id="m-gorro" class="prenda"><path d="M62 104 Q66 24 150 22 Q234 24 238 104 Z" fill="#FB8C00"/><rect x="56" y="94" width="188" height="22" rx="11" fill="#FFB74D"/><circle cx="150" cy="18" r="16" fill="#FFE0B2"/></g>' +
+  '<g id="m-mejillas"><circle cx="98" cy="158" r="15"/><circle cx="202" cy="158" r="15"/></g>' +
+  '<g id="m-ojos-a" fill="#2B2B2B"><circle cx="118" cy="130" r="11"/><circle cx="182" cy="130" r="11"/><circle cx="122" cy="126" r="4" fill="#fff"/><circle cx="186" cy="126" r="4" fill="#fff"/></g>' +
+  '<g id="m-ojos-c" fill="none" stroke="#2B2B2B" stroke-width="5" stroke-linecap="round"><path d="M106 132 Q118 142 130 132"/><path d="M170 132 Q182 142 194 132"/></g>' +
+  '<g id="m-lagrimas" fill="#64B5F6"><path d="M112 146 Q106 162 112 168 Q118 162 112 146Z"/><path d="M188 146 Q182 162 188 168 Q194 162 188 146Z"/></g>' +
+  '<path id="m-b-sonrisa" d="M128 172 Q150 192 172 172" fill="none" stroke="#C2185B" stroke-width="6" stroke-linecap="round"/>' +
+  '<ellipse id="m-b-abierta" cx="150" cy="180" rx="15" ry="13" fill="#B71C1C"/>' +
+  '<path id="m-b-triste" d="M130 186 Q150 170 170 186" fill="none" stroke="#C2185B" stroke-width="6" stroke-linecap="round"/>' +
+  '<g id="m-b-asco"><path d="M128 178 Q139 170 150 178 Q161 186 172 178" fill="none" stroke="#C2185B" stroke-width="6" stroke-linecap="round"/><ellipse cx="156" cy="186" rx="9" ry="7" fill="#F48FB1"/></g>' +
+  '<g id="m-chupete" class="prenda"><ellipse cx="150" cy="180" rx="26" ry="13" fill="#4FC3F7"/><circle cx="150" cy="186" r="9" fill="none" stroke="#0288D1" stroke-width="5"/></g>' +
+  '<g id="m-tirita" class="prenda"><rect x="120" y="76" width="60" height="20" rx="9" transform="rotate(-14 150 86)" fill="#F7C99B"/><rect x="140" y="78" width="20" height="16" transform="rotate(-14 150 86)" fill="#E9B07E"/></g>' +
+  '<g id="m-manta" class="prenda"><path d="M30 236 Q150 210 270 236 V414 Q150 428 30 414Z" fill="#7986CB"/><g fill="#fff" opacity=".55"><circle cx="80" cy="280" r="7"/><circle cx="150" cy="300" r="7"/><circle cx="220" cy="280" r="7"/><circle cx="110" cy="350" r="7"/><circle cx="190" cy="350" r="7"/><circle cx="150" cy="392" r="7"/></g></g>' +
+  '</svg>';
+
+var M = { ropa: [], ultima: null, dormido: false, malito: false, tExpr: null };
+var ORDEN_ROPA = ['calcetines', 'pantalon', 'camiseta', 'zapatos', 'abrigo', 'gorro'];
+function esc_() { return document.getElementById('escenario'); }
+function capa(id, on) { var e = document.getElementById('m-' + id); if (e) e.style.display = on ? '' : 'none'; }
+function estado(cls, on) { esc_().classList.toggle(cls, on); }
+function iniciarMunyeco() {
+  var m = document.getElementById('munyeco'); if (m.innerHTML) return;
+  m.innerHTML = MUNYECO_SVG; pintarRopa(); ponerCara(); capa('caca', false); capa('pis', false); capa('lazo', op.genero === 'a');
+}
+function pintarRopa() {
+  ['pantalon', 'calcetines', 'zapatos', 'camiseta', 'abrigo', 'gorro', 'babero', 'chupete', 'tirita', 'manta'].forEach(function (p) { capa(p, M.ropa.indexOf(p) >= 0); });
+  var pij = M.ropa.indexOf('pijama') >= 0; capa('pijama-t', pij); capa('pijama-p', pij);
+  var manga = M.ropa.indexOf('abrigo') >= 0 ? '#2E9D6B' : M.ropa.indexOf('camiseta') >= 0 ? '#E8505B' : pij ? '#B9A6EC' : null;
+  capa('mangas', !!manga); if (manga) document.querySelectorAll('#m-mangas .color-manga').forEach(function (e) { e.setAttribute('fill', manga); });
+  capa('banera', esc_().classList.contains('bano'));
+}
+/* Cara de base: dormido, malito o contento */
+function ponerCara(expr) {
+  var e = expr || (M.dormido ? 'dormido' : M.malito ? 'triste' : 'sonrisa');
+  capa('ojos-a', e !== 'dormido'); capa('ojos-c', e === 'dormido');
+  capa('b-sonrisa', e === 'sonrisa' || e === 'dormido'); capa('b-abierta', e === 'abierta' || e === 'llora'); capa('b-triste', e === 'triste'); capa('b-asco', e === 'asco');
+  capa('lagrimas', e === 'llora');
+  if (M.ropa.indexOf('chupete') >= 0) { capa('b-sonrisa', false); capa('b-abierta', false); capa('b-triste', false); capa('b-asco', false); }
+}
+function expresion(e, ms) { clearTimeout(M.tExpr); ponerCara(e); M.tExpr = setTimeout(function () { ponerCara(); }, ms || 1800); }
+function quitarPuesto(p) { M.ropa = M.ropa.filter(function (x) { return x !== p; }); }
+function poner(p) { if (M.ropa.indexOf(p) < 0) M.ropa.push(p); if (p === 'pijama') ['camiseta', 'pantalon', 'abrigo'].forEach(quitarPuesto); if (p === 'camiseta' || p === 'pantalon') quitarPuesto('pijama'); pintarRopa(); ponerCara(); }
+function alternar(p) { if (M.ropa.indexOf(p) >= 0) quitarPuesto(p); else return poner(p); pintarRopa(); ponerCara(); }
+/* Objetos que aparecen un momento sobre el escenario */
+function objeto(emoji, x, y, ms, anim) {
+  var d = document.createElement('div'); d.className = 'obj ' + (anim || 'aparece'); d.textContent = emoji;
+  d.style.left = x + '%'; d.style.top = y + '%'; esc_().appendChild(d);
+  setTimeout(function () { d.remove(); }, ms || 1900);
+}
+function lluvia(emoji, n, y) { for (var i = 0; i < n; i++) (function (i) { setTimeout(function () { objeto(emoji, 20 + Math.random() * 60, (y || 30) + Math.random() * 30, 1500, 'sube'); }, i * 140); })(i); }
+function sacude(cls) { var m = document.getElementById('munyeco'); m.classList.remove(cls); void m.offsetWidth; m.classList.add(cls); setTimeout(function () { m.classList.remove(cls); }, 900); }
+function despertar() { if (M.dormido) { M.dormido = false; estado('noche', false); } }
+function bocadillo(t) { var b = document.getElementById('bocadillo'); b.textContent = t; b.classList.remove('ver'); void b.offsetWidth; b.classList.add('ver'); }
+function comer(emoji) { despertar(); quitarPuesto('chupete'); pintarRopa(); objeto(emoji, 50, 36, 1600, 'a-la-boca'); var k = 0, t = setInterval(function () { ponerCara(k++ % 2 ? 'sonrisa' : 'abierta'); if (k > 6) { clearInterval(t); ponerCara(); } }, 220); }
+function limpiarPanal() { capa('caca', false); capa('pis', false); estado('peste', false); }
+
+/* Qué hace cada palabra. La frase la dice la voz y sale en el bocadillo. */
+var ACC = {
+  /* núcleo */
+  'no': function () { sacude('niega'); return '¡No!'; },
+  '¡ya está!': function () { M.malito = false; estado('fiebre', false); estado('frio', false); estado('calor', false); expresion('sonrisa', 1500); lluvia('✨', 5); return '¡Ya está!'; },
+  /* comer */
+  'dar de comer': function () { objeto('🥣', 22, 64, 2200); comer('🥄'); return '{B} come la papilla. ¡Ñam, ñam!'; },
+  'dar de beber': function () { comer('🥛'); return '{B} bebe agua.'; },
+  'biberón': function () { comer('🍼'); return '{B} toma el biberón.'; },
+  'papilla': function () { objeto('🥣', 50, 64, 2000); return 'La papilla.'; },
+  'cuchara': function () { comer('🥄'); return 'Con la cuchara.'; },
+  'agua': function () { comer('🥛'); return 'Agua.'; },
+  'hambre': function () { despertar(); expresion('llora', 2200); bocadillo('¡Grrr!'); return '{B} tiene hambre.'; },
+  'sed': function () { despertar(); expresion('abierta', 1800); objeto('💧', 70, 30); return '{B} tiene sed.'; },
+  '¡qué rico!': function () { expresion('sonrisa'); lluvia('😋', 3); return '¡Qué rico!'; },
+  '¡ñam, ñam!': function () { comer('🥄'); return '¡Ñam, ñam!'; },
+  '¡puaj!': function () { expresion('asco', 1800); sacude('niega'); return '¡Puaj!'; },
+  'babero': function () { alternar('babero'); return 'El babero.'; },
+  /* pañal */
+  'cambiar el pañal': function () { limpiarPanal(); objeto('🧷', 70, 70); lluvia('✨', 5, 50); return 'Le cambiamos el pañal. ¡Ya está limpi{o}!'; },
+  'pañal': function () { lluvia('✨', 3, 55); return 'El pañal.'; },
+  'caca': function () { capa('caca', true); estado('peste', true); expresion('asco', 1600); return '¡{B} se ha hecho caca!'; },
+  'pis': function () { capa('pis', true); return '¡{B} se ha hecho pis!'; },
+  'toallita': function () { objeto('🧻', 50, 72, 1600, 'frota'); return 'Con la toallita.'; },
+  'crema': function () { objeto('🧴', 50, 72, 1600, 'frota'); return 'Un poco de crema.'; },
+  'se ha hecho': function () { capa('caca', true); estado('peste', true); expresion('asco', 1600); return '¡Se ha hecho caca!'; },
+  '¡qué peste!': function () { estado('peste', true); expresion('asco', 1600); return '¡Qué peste!'; },
+  'sucio': function () { capa('caca', true); estado('peste', true); return 'Está suci{o}.'; },
+  'limpio': function () { limpiarPanal(); lluvia('✨', 5, 50); return '¡Ya está limpi{o}!'; },
+  'culete': function () { objeto('👉', 30, 72); return 'El culete.'; },
+  'a la basura': function () { limpiarPanal(); objeto('🗑️', 78, 72, 1600); return '¡A la basura!'; },
+  /* baño */
+  'bañar': function () { despertar(); estado('bano', true); pintarRopa(); lluvia('🫧', 6, 55); return 'Vamos a bañar{le}.'; },
+  'lavar': function () { lluvia('🫧', 6, 10); return 'Le lavamos.'; },
+  'bañera': function () { estado('bano', true); pintarRopa(); return 'La bañera.'; },
+  'jabón': function () { objeto('🧼', 30, 60); lluvia('🫧', 6, 30); return 'El jabón.'; },
+  'toalla': function () { estado('bano', false); estado('mojado', false); pintarRopa(); objeto('🧺', 50, 50, 1600); lluvia('✨', 3); return 'Le secamos con la toalla.'; },
+  'patito': function () { estado('bano', true); pintarRopa(); objeto('🦆', 78, 66, 2600, 'flota'); return '¡El patito!'; },
+  'pelo': function () { lluvia('🫧', 6, 5); return 'Le lavamos el pelo.'; },
+  'pies': function () { objeto('💦', 38, 88); objeto('💦', 62, 88); return 'Los pies.'; },
+  'mojado': function () { estado('mojado', true); lluvia('💧', 5, 10); return 'Está mojad{o}.'; },
+  'seco': function () { estado('mojado', false); lluvia('✨', 4); return 'Ya está sec{o}.'; },
+  '¡qué frío!': function () { estado('frio', true); sacude('tiembla'); setTimeout(function () { estado('frio', false); }, 2500); return '¡Qué frío!'; },
+  '¡qué bien!': function () { expresion('sonrisa'); lluvia('💛', 3); return '¡Qué bien!'; },
+  /* dormir */
+  'dormir': function () { M.dormido = true; estado('noche', true); ponerCara(); lluvia('💤', 3, 0); return '{B} se duerme. ¡Shhh!'; },
+  'acostar': function () { poner('manta'); M.dormido = true; estado('noche', true); ponerCara(); return 'Le acostamos.'; },
+  'cuna': function () { objeto('🛏️', 50, 78, 2000); return 'La cuna.'; },
+  'pijama': function () { poner('pijama'); return 'Le ponemos el pijama.'; },
+  'chupete': function () { alternar('chupete'); return 'El chupete.'; },
+  'manta': function () { alternar('manta'); return 'La manta.'; },
+  'sueño': function () { expresion('abierta', 1200); objeto('🥱', 72, 18); return '{B} tiene sueño.'; },
+  '¡shhh!': function () { objeto('🤫', 76, 20); return '¡Shhh!'; },
+  'besito': function () { lluvia('❤️', 5, 10); expresion('sonrisa'); return '¡Un besito!'; },
+  'cuento': function () { objeto('📖', 76, 52, 2200); return 'Un cuento.'; },
+  'cantar': function () { lluvia('🎵', 5, 5); return '¡A cantar!'; },
+  '¡buenas noches!': function () { M.dormido = true; estado('noche', true); ponerCara(); lluvia('⭐', 4, 0); return '¡Buenas noches!'; },
+  /* médico */
+  'curar': function () { M.malito = false; estado('fiebre', false); poner('tirita'); lluvia('✨', 5); return 'Le curamos.'; },
+  'le duele': function () { despertar(); expresion('llora', 2200); return '¡Ay! Le duele.'; },
+  'tirita': function () { alternar('tirita'); return 'Una tirita.'; },
+  'termómetro': function () { objeto('🌡️', 24, 54, 2200); return 'El termómetro.'; },
+  'jarabe': function () { comer('🥄'); objeto('🧪', 24, 60, 1600); return 'El jarabe.'; },
+  'médico': function () { objeto('🩺', 76, 50, 2200); return 'Vamos al médico.'; },
+  'malito': function () { M.malito = true; ponerCara(); return 'Está malit{o}.'; },
+  'fiebre': function () { M.malito = true; estado('fiebre', true); ponerCara(); objeto('🌡️', 24, 54, 2200); return '{B} tiene fiebre.'; },
+  'tripa': function () { objeto('👉', 30, 58); expresion('triste', 1500); return 'Le duele la tripa.'; },
+  'cabeza': function () { objeto('👉', 26, 20); expresion('triste', 1500); return 'Le duele la cabeza.'; },
+  '¡ya está bien!': function () { M.malito = false; estado('fiebre', false); expresion('sonrisa'); lluvia('✨', 5); return '¡Ya está bien!'; },
+  /* vestir */
+  'vestir': function () { ['calcetines', 'pantalon', 'camiseta', 'zapatos'].forEach(poner); lluvia('✨', 3); return 'Le vestimos.'; },
+  'poner': function () { var p = ORDEN_ROPA.find(function (x) { return M.ropa.indexOf(x) < 0; }); if (p) poner(p); return 'Le ponemos ' + (p ? NOMBRE_ROPA[p] : 'la ropa') + '.'; },
+  'quitar': function () { var p = M.ropa.slice().reverse().find(function (x) { return ORDEN_ROPA.indexOf(x) >= 0 || x === 'pijama'; }); if (p) { quitarPuesto(p); pintarRopa(); ponerCara(); } return 'Le quitamos ' + (p ? NOMBRE_ROPA[p] : 'la ropa') + '.'; },
+  'camiseta': function () { poner('camiseta'); return 'La camiseta.'; },
+  'pantalón': function () { poner('pantalon'); return 'El pantalón.'; },
+  'zapatos': function () { poner('zapatos'); return 'Los zapatos.'; },
+  'calcetines': function () { poner('calcetines'); return 'Los calcetines.'; },
+  'abrigo': function () { poner('abrigo'); return 'El abrigo.'; },
+  'gorro': function () { poner('gorro'); return 'El gorro.'; },
+  'frío': function () { estado('frio', true); sacude('tiembla'); setTimeout(function () { estado('frio', false); }, 2500); return '{B} tiene frío.'; },
+  'calor': function () { estado('calor', true); quitarPuesto('abrigo'); quitarPuesto('gorro'); pintarRopa(); lluvia('💦', 3, 10); setTimeout(function () { estado('calor', false); }, 2500); return '{B} tiene calor.'; },
+  '¡qué guapo!': function () { lluvia('✨', 6); expresion('sonrisa'); return '¡Qué guap{o}!'; }
+};
+var NOMBRE_ROPA = { calcetines: 'los calcetines', pantalon: 'el pantalón', camiseta: 'la camiseta', zapatos: 'los zapatos', abrigo: 'el abrigo', gorro: 'el gorro', pijama: 'el pijama' };
+function frasePantalla(t) {
+  var fem = op.genero === 'a';
+  return t.replace('{B}', fem ? 'La bebé' : 'El bebé').replace(/\{o\}/g, fem ? 'a' : 'o').replace('{le}', 'le');
+}
+/* El niño toca una palabra: el muñeco lo hace */
+function accion(base) {
+  if (base === 'más' || base === 'otra vez') { if (M.ultima) return accion(M.ultima); return; }
+  var f = ACC[base]; if (!f) return;
+  if (base !== 'dormir' && base !== '¡buenas noches!' && base !== 'acostar' && base !== 'manta' && base !== 'chupete' && base !== '¡shhh!' && base !== 'cuento' && base !== 'cantar' && base !== 'cuna' && base !== 'besito') despertar();
+  M.ultima = base;
+  var t = frasePantalla(f() || '');
+  if (t) { bocadillo(t); CAA.hablar(t); }
+}
+</script>
+
+<script>
 CAA.init({ titulo: 'Jugamos con el muñeco', horizontal: true });
 
 /* ════════════════ Vocabulario ════════════════
@@ -1129,7 +1371,8 @@ var ESCENAS = [
       [{ t: 'calcetines', a: 'los', k: 'cosa', e: '🧦' }, { t: 'abrigo', a: 'el', k: 'cosa', e: '🧥' }, { t: 'gorro', a: 'el', k: 'cosa', e: '🧢' }, { t: 'frío', k: 'describe', e: '🥶' }, { t: 'calor', k: 'describe', e: '🥵' }, { t: '¡qué guapo!', g: true, b: 'guapo', d: 'qué guapo', k: 'social', e: '😍' }]
     ] }
 ];
-var op = Object.assign({ genero: 'o', escena: 'comer' }, CAA.leer('caa-munecos') || {});
+var op = Object.assign({ genero: 'o', escena: 'comer', modo: 'real' }, CAA.leer('caa-munecos') || {});
+var NUCLEO_PANTALLA = [[{ t: 'más', k: 'describe', e: '➕' }, { t: 'otra vez', k: 'describe', e: '🔁' }, { t: 'no', k: 'no', e: '🚫' }, { t: '¡ya está!', b: 'terminado', k: 'social', e: '✅', d: 'ya está' }]];
 function $(id) { return document.getElementById(id); }
 
 /* Palabra según muñeco o muñeca (el pictograma se busca siempre con la forma de serie) */
@@ -1153,14 +1396,21 @@ function textoFrase(frase) {
 
 /* ════════════════ Pantalla de inicio ════════════════ */
 function pintarGenero() { document.querySelectorAll('#op-genero button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.v === op.genero ? 'true' : 'false'); }); }
-$('op-genero').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; op.genero = b.dataset.v; CAA.guardar('caa-munecos', op); pintarGenero(); });
+$('op-genero').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; op.genero = b.dataset.v; CAA.guardar('caa-munecos', op); pintarGenero(); if (document.getElementById('m-lazo')) capa('lazo', op.genero === 'a'); });
+function pintarModo() {
+  document.querySelectorAll('#op-modo button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.v === op.modo ? 'true' : 'false'); });
+  document.body.classList.toggle('modo-pantalla', op.modo === 'pantalla');
+  $('cambiar-modo').textContent = op.modo === 'pantalla' ? '🧸 Muñeco de verdad' : '📱 Muñeco en pantalla';
+}
+$('op-modo').addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; op.modo = b.dataset.v; CAA.guardar('caa-munecos', op); pintarModo(); });
+$('cambiar-modo').onclick = function () { op.modo = op.modo === 'pantalla' ? 'real' : 'pantalla'; CAA.guardar('caa-munecos', op); pintarModo(); frase = []; pintarFrase(); pintarTablero(); };
 ESCENAS.forEach(function (s) {
   var b = document.createElement('button'); b.type = 'button'; b.className = 'escena'; b.style.background = s.c;
   b.innerHTML = '<span class="e" aria-hidden="true">' + s.e + '</span><span class="frase-nino">' + s.t + '</span><small>' + s.d + '</small>';
   b.onclick = function () { abrirEscena(s.id); };
   $('lista-escenas').appendChild(b);
 });
-pintarGenero();
+pintarGenero(); pintarModo();
 
 /* ════════════════ Tablero ════════════════ */
 var frase = [];
@@ -1182,21 +1432,27 @@ function pintarPestanas() {
     p.appendChild(b);
   });
 }
-function filas(esc) { return NUCLEO.concat(esc.filas); }
+function filas(esc, imprimir) { return (op.modo === 'pantalla' && !imprimir ? NUCLEO_PANTALLA : NUCLEO).concat(esc.filas); }
 function pulso(c) { c.classList.remove('pulsado'); void c.offsetWidth; c.classList.add('pulsado'); }
 function pintarTablero() {
   var esc = escenaActual(), t = $('tablero'); t.innerHTML = '';
-  filas(esc).forEach(function (fila, i) {
-    if (i === NUCLEO.length) t.insertAdjacentHTML('beforeend', '<div class="separa" aria-hidden="true"></div>');
+  var lista = filas(esc);
+  if (op.modo === 'pantalla') {   // en pantalla: filas de 4 (el muñeco ocupa la izquierda)
+    var todas = [].concat.apply([], lista); lista = [];
+    for (var k = 0; k < todas.length; k += 4) lista.push(todas.slice(k, k + 4));
+  }
+  lista.forEach(function (fila, i) {
+    if (op.modo !== 'pantalla' && i === NUCLEO.length) t.insertAdjacentHTML('beforeend', '<div class="separa" aria-hidden="true"></div>');
     var f = document.createElement('div'); f.className = 'scan-fila';
     fila.forEach(function (it0) {
       var it = adaptar(it0), c = CAA.celda(it);
-      c.onclick = function () { pulso(c); CAA.hablar(it.d || it.t); anadir(it); };
+      c.onclick = function () { pulso(c); if (op.modo === 'pantalla') accion(it0.t); else { CAA.hablar(it.d || it.t); anadir(it); } };
       f.appendChild(c);
     });
     t.appendChild(f);
   });
   $('pista').innerHTML = '💡 ' + esc.pista;
+  if (op.modo === 'pantalla') iniciarMunyeco();
   CAA.scan.reiniciar();
 }
 function pintarFrase() {
@@ -1225,7 +1481,7 @@ function imprimir(lista) {
       '<p class="imp-pie" style="font-size:9pt;color:#333">Tablero para modelar y practicar el juego: no sustituye al comunicador del niño.</p>' +
       '<p class="imp-pie">Pictogramas: Sergio Palao · ARASAAC (Gobierno de Aragón) · CC BY-NC-SA · © Creado por Inma Merino Rus · manosconmuchoquecontar.github.io</p>';
     var it = h.querySelector('.imp-tablero');
-    filas(esc).forEach(function (f) { f.forEach(function (x) { var c = CAA.celda(adaptar(x)); c.classList.remove('scan'); it.appendChild(c); }); });
+    filas(esc, true).forEach(function (f) { f.forEach(function (x) { var c = CAA.celda(adaptar(x)); c.classList.remove('scan'); it.appendChild(c); }); });
     z.appendChild(h);
   });
   var t0 = Date.now();

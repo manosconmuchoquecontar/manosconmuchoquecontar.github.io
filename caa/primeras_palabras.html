@@ -282,17 +282,29 @@ body.caa-contraste .caa-letra, body.caa-contraste .caa-barra .btn-icono { backgr
 <body class="modo-nino">
 <script>
 /* ── Compatibilidad con navegadores antiguos (pizarras digitales, tablets viejas) ──
-   Si el navegador no entiende clamp(), min(), max(), aspect-ratio, dvh o translate/scale/rotate,
-   se reescriben los estilos de la página con medidas que sí entiende. En navegadores modernos no hace nada.
+   Si el navegador no entiende clamp(), min(), max(), aspect-ratio, dvh, inset o translate/scale/rotate,
+   se reescriben los estilos de la página con medidas que sí entiende. Si no sabe dibujar emojis en color,
+   se cambian por dibujos (Twemoji). En navegadores modernos no hace nada.
    Para probarlo en uno moderno: añadir ?antiguo a la dirección. */
 (function () {
+  function emojiEnColor() {
+    try {
+      var c = document.createElement('canvas'); c.width = c.height = 32; var x = c.getContext('2d');
+      x.textBaseline = 'top'; x.font = '28px sans-serif'; x.fillText('\ud83c\udf53', 0, 0);
+      var d = x.getImageData(0, 0, 32, 32).data;
+      for (var i = 0; i < d.length; i += 4) if (d[i + 3] > 50 && (Math.abs(d[i] - d[i + 1]) > 30 || Math.abs(d[i + 1] - d[i + 2]) > 30)) return true;
+      return false;
+    } catch (e) { return true; }
+  }
   function sup(p, v) { try { return !!(window.CSS && CSS.supports && CSS.supports(p, v)); } catch (e) { return false; } }
   var forzar = /[?&]antiguo\b/.test(location.search);
   var sinClamp = forzar || !sup('width', 'clamp(1px, 2px, 3px)') || !sup('width', 'min(1px, 2px)');
   var sinAR = forzar || !sup('aspect-ratio', '1 / 1');
   var sinDvh = forzar || !sup('height', '1dvh');
   var sinTrans = forzar || !sup('translate', '1px 1px');
-  if (!sinClamp && !sinAR && !sinDvh && !sinTrans) return;
+  var sinInset = forzar || !sup('inset', '0px');
+  var sinEmoji = forzar || !emojiEnColor();
+  if (!sinClamp && !sinAR && !sinDvh && !sinTrans && !sinInset && !sinEmoji) return;
   document.documentElement.classList.add('nav-antiguo');
 
   var estilos = [];
@@ -360,6 +372,11 @@ body.caa-contraste .caa-letra, body.caa-contraste .caa-barra .btn-icono { backgr
       if (sinDvh) css = css.replace(/(\d)(dvh|svh|lvh)\b/g, '$1vh');
       if (sinClamp) css = funciones(css);
       if (sinTrans) css = transformar(css);
+      if (sinInset) css = css.replace(/(^|[;{\s])inset\s*:\s*([^;}]+)/g, function (t, a, v) {
+        var p = v.trim().replace(/\s*!important$/, '').split(/\s+/), imp = /!important/.test(v) ? ' !important' : '';
+        var T = p[0], R = p[1] || T, B = p[2] || T, L = p[3] || R;
+        return a + 'top:' + T + imp + ';right:' + R + imp + ';bottom:' + B + imp + ';left:' + L + imp;
+      });
       if (forzar) css = css.replace(/aspect-ratio\s*:[^;}]+;?/g, '');   // simula un navegador que no lo entiende
       if (s.textContent !== css) s.textContent = css;
     });
@@ -381,8 +398,33 @@ body.caa-contraste .caa-letra, body.caa-contraste .caa-barra .btn-icono { backgr
   function pronto() { if (pendiente) return; pendiente = true; requestAnimationFrame(function () { pendiente = false; ajustarAR(); }); }
   var tRes = null;
   addEventListener('resize', function () { clearTimeout(tRes); tRes = setTimeout(reescribir, 150); });
+  /* Emojis → dibujos de Twemoji */
+  var twCargando = false;
+  function emojis() {
+    if (!sinEmoji || twCargando) return; twCargando = true;
+    var st = document.createElement('style');
+    st.textContent = 'img.emoji{height:1em;width:1em;margin:0 .05em 0 .1em;vertical-align:-0.1em;display:inline-block;}';
+    document.head.appendChild(st);
+    var sc = document.createElement('script');
+    sc.src = 'https://cdn.jsdelivr.net/npm/@twemoji/api@15.1.0/dist/twemoji.min.js';
+    sc.onload = function () {
+      var opc = { callback: function (ic) { return 'https://cdn.jsdelivr.net/npm/@twemoji/svg@15.0.0/' + ic + '.svg'; }, onerror: function () {} };
+      var ob, cola = [], prog = false;
+      function pasar(n) { if (!n || (n.closest && n.closest('svg,canvas'))) return; try { twemoji.parse(n, opc); } catch (e) {} }
+      function vaciar() { prog = false; if (ob) ob.disconnect(); var c = cola; cola = []; c.forEach(pasar); if (ob) ob.observe(document.body, { childList: true, subtree: true, characterData: true }); }
+      pasar(document.body);
+      if (window.MutationObserver) {
+        ob = new MutationObserver(function (ms) {
+          ms.forEach(function (m) { var n = m.type === 'characterData' ? m.target.parentNode : m.target; if (n && n.nodeType === 1 && !/^(STYLE|SCRIPT)$/.test(n.nodeName)) cola.push(n); });
+          if (cola.length && !prog) { prog = true; requestAnimationFrame(vaciar); }
+        });
+        ob.observe(document.body, { childList: true, subtree: true, characterData: true });
+      }
+    };
+    document.head.appendChild(sc);
+  }
   function arrancar() {
-    reescribir();
+    reescribir(); emojis();
     if (sinAR && window.MutationObserver) new MutationObserver(pronto).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] });
     setTimeout(reescribir, 600);
   }

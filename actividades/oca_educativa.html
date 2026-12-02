@@ -275,6 +275,158 @@ body.may .fj{font-family:'Playwrite DE Grund',cursive;font-weight:300;text-trans
 </head>
   <div style="position:fixed;bottom:10px;left:50%;transform:translateX(-50%);z-index:9999;pointer-events:none;background:rgba(42,157,143,0.75);color:white;font-family:sans-serif;font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px;letter-spacing:0.03em;">© Creado por Inma Merino Rus</div>
 <body>
+<script>
+/* ── Compatibilidad con navegadores antiguos (pizarras digitales, tablets viejas) ──
+   Si el navegador no entiende clamp(), min(), max(), aspect-ratio, dvh, inset o translate/scale/rotate,
+   se reescriben los estilos de la página con medidas que sí entiende. Si no sabe dibujar emojis en color,
+   se cambian por dibujos (Twemoji). En navegadores modernos no hace nada.
+   Para probarlo en uno moderno: añadir ?antiguo a la dirección. */
+(function () {
+  function emojiEnColor() {
+    try {
+      var c = document.createElement('canvas'); c.width = c.height = 32; var x = c.getContext('2d');
+      x.textBaseline = 'top'; x.font = '28px sans-serif'; x.fillText('\ud83c\udf53', 0, 0);
+      var d = x.getImageData(0, 0, 32, 32).data;
+      for (var i = 0; i < d.length; i += 4) if (d[i + 3] > 50 && (Math.abs(d[i] - d[i + 1]) > 30 || Math.abs(d[i + 1] - d[i + 2]) > 30)) return true;
+      return false;
+    } catch (e) { return true; }
+  }
+  function sup(p, v) { try { return !!(window.CSS && CSS.supports && CSS.supports(p, v)); } catch (e) { return false; } }
+  var forzar = /[?&]antiguo\b/.test(location.search);
+  var sinClamp = forzar || !sup('width', 'clamp(1px, 2px, 3px)') || !sup('width', 'min(1px, 2px)');
+  var sinAR = forzar || !sup('aspect-ratio', '1 / 1');
+  var sinDvh = forzar || !sup('height', '1dvh');
+  var sinTrans = forzar || !sup('translate', '1px 1px');
+  var sinInset = forzar || !sup('inset', '0px');
+  var sinEmoji = forzar || !emojiEnColor();
+  if (!sinClamp && !sinAR && !sinDvh && !sinTrans && !sinInset && !sinEmoji) return;
+  document.documentElement.classList.add('nav-antiguo');
+
+  var estilos = [];
+  function recoger() { [].forEach.call(document.querySelectorAll('style'), function (s) { if (!s.__orig) { s.__orig = s.textContent; estilos.push(s); } }); }
+  function base() { return parseFloat(getComputedStyle(document.documentElement).fontSize) || 16; }
+  function aPx(v) {
+    var m = String(v).trim().match(/^(-?[\d.]+)(px|vh|vw|rem|em|dvh|svh|lvh|vmin|vmax)?$/); if (!m) return null;
+    var n = +m[1], u = m[2] || 'px', W = innerWidth, H = innerHeight;
+    if (u === 'px') return n; if (/vh$/.test(u)) return n * H / 100; if (u === 'vw') return n * W / 100;
+    if (u === 'rem' || u === 'em') return n * base(); if (u === 'vmin') return n * Math.min(W, H) / 100; if (u === 'vmax') return n * Math.max(W, H) / 100;
+    return null;
+  }
+  function evaluar(a) {
+    a = a.trim(); var p = aPx(a); if (p !== null) return p;
+    var m = a.match(/^calc\((.*)\)$/);
+    if (m && m[1].indexOf('var(') < 0 && m[1].indexOf('%') < 0) {
+      var ok = true, e = m[1].replace(/(-?[\d.]+)(px|vh|vw|rem|em|dvh|svh|lvh|vmin|vmax)/g, function (t) { var x = aPx(t); if (x === null) ok = false; return '(' + x + ')'; });
+      if (ok && /^[\d\s.()+\-*/]+$/.test(e)) { try { return Function('return ' + e)(); } catch (err) {} }
+    }
+    return null;
+  }
+  function trocear(s) { var out = [], d = 0, cur = ''; for (var i = 0; i < s.length; i++) { var c = s[i]; if (c === '(') d++; if (c === ')') d--; if (c === ',' && d === 0) { out.push(cur); cur = ''; } else cur += c; } out.push(cur); return out.map(function (x) { return x.trim(); }); }
+  function funciones(css) {
+    var re = /\b(clamp|min|max)\(((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\)/g;
+    for (var vuelta = 0; vuelta < 6; vuelta++) {
+      var antes = css;
+      css = css.replace(re, function (t, f, args) {
+        var raw = trocear(args), v = raw.map(evaluar), buenos = v.filter(function (x) { return x !== null; });
+        var r;
+        if (f === 'clamp') {
+          if (v[1] !== null) r = Math.max(v[0] !== null ? v[0] : -1e9, Math.min(v[1], v[2] !== null ? v[2] : 1e9));
+          else return raw[1];
+        } else {
+          if (!buenos.length) return raw[0];
+          r = f === 'min' ? Math.min.apply(0, buenos) : Math.max.apply(0, buenos);
+        }
+        return (Math.round(r * 10) / 10) + 'px';
+      });
+      if (css === antes) break;
+    }
+    return css;
+  }
+  /* translate/scale/rotate sueltos → transform */
+  function transformar(css) {
+    return css.replace(/\{([^{}]*)\}/g, function (t, cuerpo) {
+      if (!/(^|[;\s])(translate|scale|rotate)\s*:/.test(cuerpo)) return t;
+      var tr = '';
+      cuerpo = cuerpo.replace(/(^|[;\s])translate\s*:\s*([^;]+)/, function (x, a, v) { var p = v.trim().split(/\s+/); tr += ' translate(' + p[0] + ', ' + (p[1] || '0') + ')'; return a; })
+                     .replace(/(^|[;\s])rotate\s*:\s*([^;]+)/, function (x, a, v) { tr += ' rotate(' + v.trim() + ')'; return a; })
+                     .replace(/(^|[;\s])scale\s*:\s*([^;]+)/, function (x, a, v) { var p = v.trim().split(/\s+/); tr += ' scale(' + p[0] + ', ' + (p[1] || p[0]) + ')'; return a; });
+      return '{' + cuerpo + '; transform:' + tr + ';}';
+    });
+  }
+  /* aspect-ratio: se apunta qué elementos lo llevan para darles alto (o ancho) con JavaScript */
+  var proporciones = [];
+  function apuntarAR(css) {
+    var re = /([^{}]+)\{([^{}]*?aspect-ratio\s*:\s*([\d.]+)\s*(?:\/\s*([\d.]+))?[^{}]*)\}/g, m;
+    while ((m = re.exec(css))) { var sel = m[1].replace(/\/\*[\s\S]*?\*\//g, '').replace(/^[\s\S]*;/, '').trim(); if (sel && sel[0] !== '@') proporciones.push({ sel: sel, r: (+m[3]) / (m[4] ? +m[4] : 1) }); }
+  }
+  function reescribir() {
+    recoger(); proporciones = [];
+    estilos.forEach(function (s) {
+      var css = s.__orig;
+      if (sinAR) apuntarAR(css);
+      if (sinDvh) css = css.replace(/(\d)(dvh|svh|lvh)\b/g, '$1vh');
+      if (sinClamp) css = funciones(css);
+      if (sinTrans) css = transformar(css);
+      if (sinInset) css = css.replace(/(^|[;{\s])inset\s*:\s*([^;}]+)/g, function (t, a, v) {
+        var p = v.trim().replace(/\s*!important$/, '').split(/\s+/), imp = /!important/.test(v) ? ' !important' : '';
+        var T = p[0], R = p[1] || T, B = p[2] || T, L = p[3] || R;
+        return a + 'top:' + T + imp + ';right:' + R + imp + ';bottom:' + B + imp + ';left:' + L + imp;
+      });
+      if (forzar) css = css.replace(/aspect-ratio\s*:[^;}]+;?/g, '');   // simula un navegador que no lo entiende
+      if (s.textContent !== css) s.textContent = css;
+    });
+    ajustarAR();
+  }
+  function ajustarAR() {
+    if (!sinAR) return;
+    proporciones.forEach(function (p) {
+      var els; try { els = document.querySelectorAll(p.sel); } catch (e) { return; }
+      [].forEach.call(els, function (el) {
+        if (!el.offsetParent && getComputedStyle(el).position !== 'fixed') return;
+        var w = el.offsetWidth, h = el.offsetHeight, v;
+        if (el.__ar === 'h' || (!el.__ar && w > 2 && el.clientHeight < 2)) { el.__ar = 'h'; v = Math.round(w / p.r) + 'px'; if (el.style.height !== v) el.style.setProperty('height', v, 'important'); }
+        else if (el.__ar === 'w' || (!el.__ar && h > 2 && el.clientWidth < 2)) { el.__ar = 'w'; v = Math.round(h * p.r) + 'px'; if (el.style.width !== v) el.style.setProperty('width', v, 'important'); }
+      });
+    });
+  }
+  var pendiente = false;
+  function pronto() { if (pendiente) return; pendiente = true; requestAnimationFrame(function () { pendiente = false; ajustarAR(); }); }
+  var tRes = null;
+  addEventListener('resize', function () { clearTimeout(tRes); tRes = setTimeout(reescribir, 150); });
+  /* Emojis → dibujos de Twemoji */
+  var twCargando = false;
+  function emojis() {
+    if (!sinEmoji || twCargando) return; twCargando = true;
+    var st = document.createElement('style');
+    st.textContent = 'img.emoji{height:1em;width:1em;margin:0 .05em 0 .1em;vertical-align:-0.1em;display:inline-block;}';
+    document.head.appendChild(st);
+    var sc = document.createElement('script');
+    sc.src = 'https://cdn.jsdelivr.net/npm/@twemoji/api@15.1.0/dist/twemoji.min.js';
+    sc.onload = function () {
+      var opc = { callback: function (ic) { return 'https://cdn.jsdelivr.net/npm/@twemoji/svg@15.0.0/' + ic + '.svg'; }, onerror: function () {} };
+      var ob, cola = [], prog = false;
+      function pasar(n) { if (!n || (n.closest && n.closest('svg,canvas'))) return; try { twemoji.parse(n, opc); } catch (e) {} }
+      function vaciar() { prog = false; if (ob) ob.disconnect(); var c = cola; cola = []; c.forEach(pasar); if (ob) ob.observe(document.body, { childList: true, subtree: true, characterData: true }); }
+      pasar(document.body);
+      if (window.MutationObserver) {
+        ob = new MutationObserver(function (ms) {
+          ms.forEach(function (m) { var n = m.type === 'characterData' ? m.target.parentNode : m.target; if (n && n.nodeType === 1 && !/^(STYLE|SCRIPT)$/.test(n.nodeName)) cola.push(n); });
+          if (cola.length && !prog) { prog = true; requestAnimationFrame(vaciar); }
+        });
+        ob.observe(document.body, { childList: true, subtree: true, characterData: true });
+      }
+    };
+    document.head.appendChild(sc);
+  }
+  function arrancar() {
+    reescribir(); emojis();
+    if (sinAR && window.MutationObserver) new MutationObserver(pronto).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] });
+    setTimeout(reescribir, 600);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arrancar); else arrancar();
+})();
+</script>
+
 <div class="confeti-c" id="confeti"></div>
 
 <!-- ===== OVERLAY MATEMÁTICO ===== -->

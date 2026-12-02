@@ -66,6 +66,8 @@
   .camino[data-area="familias"] { background: var(--c-familias); color: var(--t-familias); }
   .camino[data-area="anticipacion"] { background: var(--c-anticipacion); color: var(--t-anticipacion); }
   .camino strong, .camino span.d { color: var(--ink); }
+  .volver-web { display: inline-flex; align-items: center; gap: .4rem; margin: 0 0 1rem; padding: .55rem 1.1rem; border-radius: 100px; background: white; border: 1.5px solid #E0E6E4; color: inherit; font-weight: 700; font-size: 14px; text-decoration: none; }
+  .volver-web:hover { border-color: currentColor; }
   .ver-todo { display: block; margin: -1.5rem auto 2.5rem; background: none; border: none; color: var(--coral); font-family: inherit; font-weight: 700; font-size: 14px; cursor: pointer; text-decoration: underline; }
 
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 2rem; }
@@ -154,6 +156,7 @@
   </section>
 
   <section class="section" id="recursos" aria-labelledby="t-recursos">
+    <a class="volver-web" href="index.html">← Volver a la web</a>
     <h2 class="section-title" id="t-recursos">¿Por dónde empezamos?</h2>
     <p class="section-sub">Elige el momento en el que está tu hijo o tu alumno.</p>
     <div class="caminos" id="caminos">
@@ -250,6 +253,7 @@ document.getElementById("caminos").addEventListener("click", function (e) {
     x.setAttribute("aria-pressed", x.dataset.area === filtro ? "true" : "false");
   });
   document.getElementById("ver-todo").hidden = !filtro;
+  recordarFiltro();
   render();
 });
 
@@ -257,9 +261,26 @@ document.getElementById("ver-todo").addEventListener("click", function () {
   filtro = null;
   document.querySelectorAll(".camino").forEach(function (x) { x.setAttribute("aria-pressed", "false"); });
   this.hidden = true;
+  recordarFiltro();
   render();
 });
 
+/* Recordar el camino elegido: al pulsar «Volver» en un juego se vuelve aquí, a la lista de juegos, con el mismo camino abierto */
+function recordarFiltro() {
+  try { sessionStorage.setItem("caa-filtro", filtro || ""); } catch (e) {}
+  try { history.replaceState(null, "", "#" + (filtro || "juegos")); } catch (e) {}
+}
+(function () {
+  var h = location.hash.slice(1), g = null;
+  if (areaConfig[h]) g = h;
+  else if (h === "juegos") { try { g = sessionStorage.getItem("caa-filtro"); } catch (e) {} if (!areaConfig[g]) g = null; }
+  if (g) {
+    filtro = g;
+    document.querySelectorAll(".camino").forEach(function (x) { x.setAttribute("aria-pressed", x.dataset.area === filtro ? "true" : "false"); });
+    document.getElementById("ver-todo").hidden = false;
+  }
+  if (g || h === "juegos") setTimeout(function () { document.getElementById("recursos").scrollIntoView(); }, 0);
+})();
 render();
 </script>
 </body>

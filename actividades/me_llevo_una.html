@@ -25,6 +25,7 @@ header h1{font-family:'Fredoka One',cursive;font-weight:400;margin:0;font-size:1
 body.mayus .prob .txt,body.mayus .bubble .t{font-family:'Playwrite DE Grund',cursive;text-transform:uppercase}
 .prob .txt .num,.bubble .t .num{font-family:'Nunito',sans-serif;font-weight:900}
 .homelinks{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:16px}
+.homelinks a.ficha{background:#FFF4E6;border-color:#F4A261;color:#8A4A12}
 .homelinks a,.homelinks button{background:#fff;border:2px solid #cfe3df;border-radius:50px;padding:8px 18px;font-weight:800;font-size:1rem;color:var(--teal-d);text-decoration:none}
 /* control parental */
 .pov{display:none;position:fixed;top:0;right:0;bottom:0;left:0;background:rgba(0,0,0,.55);z-index:9998;align-items:center;justify-content:center;padding:1.5rem}
@@ -386,7 +387,7 @@ th,td{padding:6px 8px;border-bottom:1px solid #d6e6e3;text-align:left}
       </div></div>
   </div>
   <div class="start"><button class="big" id="goBtn">¡Empezar! ▶</button></div>
-  <div class="homelinks"><button id="fsBtn2">⛶ Pantalla completa</button><a href="https://manosconmuchoquecontar.github.io/">🏠 Volver a los juegos</a></div>
+  <div class="homelinks"><a href="fichas/me_llevo_una_bloques_2cifras.pdf" download="Me llevo una - ficha 2 cifras.pdf" target="_blank" class="ficha">🖍️ Ficha para pintar 2 cifras (PDF)</a><a href="fichas/me_llevo_una_bloques_3cifras.pdf" download="Me llevo una - ficha 3 cifras.pdf" target="_blank" class="ficha">🖍️ Ficha para pintar 3 cifras (PDF)</a><button id="fsBtn2">⛶ Pantalla completa</button><a href="https://manosconmuchoquecontar.github.io/">🏠 Volver a los juegos</a></div>
 </section>
 
 <!-- ================= TRABAJO ================= -->
@@ -436,6 +437,7 @@ th,td{padding:6px 8px;border-bottom:1px solid #d6e6e3;text-align:left}
       <button class="big" id="againBtn">Otra ronda 🔁</button>
       <button class="big sec" id="optBtn">Cambiar opciones</button>
     </div>
+    <div class="homelinks"><a href="fichas/me_llevo_una_bloques_2cifras.pdf" download="Me llevo una - ficha 2 cifras.pdf" target="_blank" class="ficha">🖍️ Ficha para pintar 2 cifras (PDF)</a><a href="fichas/me_llevo_una_bloques_3cifras.pdf" download="Me llevo una - ficha 3 cifras.pdf" target="_blank" class="ficha">🖍️ Ficha para pintar 3 cifras (PDF)</a></div>
     <details><summary>Para el adulto: registro de la ronda</summary>
       <table><thead><tr><th>#</th><th>Ejercicio</th><th>Errores</th><th>Dónde se equivocó</th></tr></thead><tbody id="sumBody"></tbody></table>
     </details>

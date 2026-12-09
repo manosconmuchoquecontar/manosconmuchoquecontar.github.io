@@ -17,6 +17,7 @@
     --c-atencion: #FDE8EE; --t-atencion: #B03060;
     --c-lectoescritura: #EEF5D8; --t-lectoescritura: #4A7A20;
     --c-vocabulario: #FDE8D8; --t-vocabulario: #C45E1A;
+    --c-matematicas: #E0EEFC; --t-matematicas: #1F5FA8;
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body { font-family: 'Nunito', sans-serif; background: var(--bg); color: var(--ink); min-height: 100vh; scroll-behavior: smooth; }
@@ -61,6 +62,7 @@
   .filter-btn[data-area="atencion"].active { background: var(--c-atencion); color: var(--t-atencion); border-color: var(--t-atencion); }
   .filter-btn[data-area="lectoescritura"].active { background: var(--c-lectoescritura); color: var(--t-lectoescritura); border-color: var(--t-lectoescritura); }
   .filter-btn[data-area="vocabulario"].active { background: var(--c-vocabulario); color: var(--t-vocabulario); border-color: var(--t-vocabulario); }
+  .filter-btn[data-area="matematicas"].active { background: var(--c-matematicas); color: var(--t-matematicas); border-color: var(--t-matematicas); }
   .filter-btn[data-area="todas"].active { background: var(--ink); color: white; border-color: var(--ink); }
   .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 2rem; }
   .card { background: white; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; transition: all .3s; cursor: pointer; display: flex; flex-direction: column; }
@@ -75,6 +77,7 @@
   .area-atencion { background: var(--c-atencion); color: var(--t-atencion); }
   .area-lectoescritura { background: var(--c-lectoescritura); color: var(--t-lectoescritura); }
   .area-vocabulario { background: var(--c-vocabulario); color: var(--t-vocabulario); }
+  .area-matematicas { background: var(--c-matematicas); color: var(--t-matematicas); }
   .card-body { padding: 1.5rem; flex-grow: 1; }
   .card-footer { padding: 1.2rem 1.5rem; border-top: 1px solid var(--border); display: flex; justify-content: space-between; font-size: 11px; font-weight: 700; color: var(--ink3); }
   .nav-caa { color: var(--coral) !important; font-weight: 700 !important; }
@@ -315,6 +318,7 @@
     <button class="filter-btn" data-area="atencion">Atención</button>
     <button class="filter-btn" data-area="lectoescritura">Lectura</button>
     <button class="filter-btn" data-area="vocabulario">Vocabulario</button>
+    <button class="filter-btn" data-area="matematicas">Matemáticas</button>
   </div>
   <div class="grid" id="grid"></div>
 </div>
@@ -380,7 +384,8 @@ var actividades = [
    { titulo: "Huntrix vs Demonios", descripcion: "Trabaja los pares mínimos descubriendo que demonio es el que habla y ayuda a tu personaje favorito a vencerlos", area: "discriminacion", nivel: "Infantil / Primaria", url: "actividades/huntrix_vs_demonios.html", imagen: "https://i.postimg.cc/13WKm48C/hun.jpg" },
    { titulo: "Mi mundo de palabras", descripcion: "Trabajamos conceptos básicos: fruta, familia, colores, direcciones...", area: "vocabulario", nivel: "Infantil / Primaria", url: "actividades/mi-mundo-de-palabras.html", imagen: "https://i.postimg.cc/cLyhqxGq/mi-mundo.png" },
    { titulo: "Videopreguntas", descripcion: "Crea preguntas en un video para comprobar cuanto han aprendido", area: "memoria", nivel: "Infantil / Primaria", url: "actividades/video-preguntas.html", imagen: "https://i.postimg.cc/pdNQnpZx/videopreguntas.jpg" },
-   { titulo: "El tren de la sílaba fuerte", descripcion: "Agudas, llanas y esdrújulas y cuándo llevan tilde, en 4 niveles. Pensado para niños con dislexia", area: "lectoescritura", nivel: "3 - 4 Primaria", url: "actividades/tren_silaba_fuerte.html", imagen: "actividades/img/tren_silaba_fuerte.svg" }
+   { titulo: "El tren de la sílaba fuerte", descripcion: "Agudas, llanas y esdrújulas y cuándo llevan tilde, en 4 niveles. Pensado para niños con dislexia", area: "lectoescritura", nivel: "3 - 4 Primaria", url: "actividades/tren_silaba_fuerte.html", imagen: "actividades/img/tren_silaba_fuerte.svg" },
+   { titulo: "¡Me llevo una!", descripcion: "Sumas y restas con llevada paso a paso, con bloques y problemas leídos en voz alta. Pensado para TEA, dislexia y discalculia", area: "matematicas", nivel: "2 - 4 Primaria", url: "actividades/me_llevo_una.html", imagen: "actividades/img/me_llevo_una.svg" }
 ];
 
 var areaConfig = {
@@ -389,7 +394,8 @@ var areaConfig = {
   memoria: { label: "Memoria", badge: "area-memoria" },
   atencion: { label: "Atención", badge: "area-atencion" },
   lectoescritura: { label: "Lectura", badge: "area-lectoescritura" },
-  vocabulario: { label: "Vocabulario", badge: "area-vocabulario" }
+  vocabulario: { label: "Vocabulario", badge: "area-vocabulario" },
+  matematicas: { label: "Matemáticas", badge: "area-matematicas" }
 };
 
 var filtroActual = "todas";

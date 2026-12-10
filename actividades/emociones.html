@@ -1,0 +1,1021 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>El juego de las emociones</title>
+<meta name="description" content="Juego para trabajar 42 emociones con preguntas, ruleta, diario emocional y situaciones. Material complementario para acompañar al libro Emocionario. Manos con Mucho que Contar.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>💛</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playwrite+DE+Grund:wght@100..400&family=Playwrite+HR+Lijeva:wght@100..400&family=Atkinson+Hyperlegible:wght@400;700&family=Fredoka+One&family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --col-bg:#FFF8F0;--col-purple:#A78BFA;--col-purple-d:#7C3AED;
+  --col-teal:#2A9D8F;--col-teal-d:#1F5249;--col-coral:#FB7185;--col-coral-d:#E11D48;
+  --col-amber:#FBBF24;--col-amber-d:#D97706;--col-sky:#38BDF8;--col-sky-d:#0284C7;
+  --col-text:#1E1B4B;--col-muted:#6B7280;--col-shadow:rgba(99,102,241,.15);
+  --radius:20px;--radius-sm:12px;
+  --font-ui:'Nunito',sans-serif;
+  --font-tit:'Fredoka One','Nunito',sans-serif;
+  --font-may:'Playwrite DE Grund',cursive;
+  --font-min:'Playwrite HR Lijeva',cursive;
+  --font-imp:'Atkinson Hyperlegible','Nunito',sans-serif;
+  --font-game:var(--font-min);
+  --emo:#A78BFA;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+html,body{width:100%;min-height:100%;background:var(--col-bg);}
+body{font-family:var(--font-ui);color:var(--col-text);overflow-x:hidden;user-select:none;-webkit-user-select:none;}
+button{font-family:inherit;cursor:pointer;}
+[hidden]{display:none !important;}
+.screen{display:none;min-height:100vh;flex-direction:column;align-items:center;padding:1rem 1rem 3.5rem;}
+.screen.active{display:flex;}
+.tx{font-family:var(--font-game);font-weight:400;line-height:1.55;}
+.mayus .tx{text-transform:uppercase;}
+.mayus .tx.frase{text-transform:none;}
+
+/* ── Antesala ── */
+#antesala{position:fixed;top:0;left:0;right:0;bottom:0;background:linear-gradient(135deg,#FDE68A,#FBCFE8 45%,#BFDBFE);z-index:9000;display:flex;align-items:center;justify-content:center;padding:1.5rem;}
+.ante-card{background:white;border-radius:var(--radius);padding:2rem 1.8rem;max-width:400px;width:100%;text-align:center;box-shadow:0 20px 55px var(--col-shadow);}
+.ante-card h2{font-family:var(--font-tit);font-weight:400;font-size:1.5rem;margin-bottom:.4rem;}
+.ante-card p{color:var(--col-muted);font-size:.92rem;margin-bottom:1rem;line-height:1.5;}
+.ante-input{width:100%;padding:12px 16px;border-radius:100px;border:2px solid #e0e0e0;font-size:1rem;font-family:var(--font-ui);text-align:center;outline:none;margin-bottom:.9rem;}
+.ante-input:focus{border-color:var(--col-teal);}
+.ante-btn-ok{width:100%;padding:13px;background:linear-gradient(135deg,var(--col-teal),var(--col-teal-d));color:white;border:none;border-radius:100px;font-size:.95rem;font-weight:800;margin-bottom:.6rem;}
+.ante-btn-skip{background:none;border:none;color:#999;font-size:.82rem;text-decoration:underline;}
+.ante-legal{font-size:.72rem !important;margin:1rem 0 0 !important;}
+
+/* ── Botones comunes ── */
+.home-topbar{display:flex;flex-wrap:wrap;justify-content:center;margin-bottom:1rem;}
+.home-topbar > *{margin:.3rem;}
+.btn-ctrl{display:inline-flex;align-items:center;padding:.55rem 1.1rem;border-radius:50px;border:none;font-size:.9rem;font-weight:800;box-shadow:0 2px 10px var(--col-shadow);background:white;color:var(--col-text);text-decoration:none;}
+.btn-font{background:linear-gradient(135deg,#CCFBF1,#99F6E4);color:var(--col-teal-d);}
+.h-btn{padding:.5rem .95rem;border-radius:50px;border:none;background:white;font-weight:800;font-size:.9rem;box-shadow:0 2px 10px var(--col-shadow);color:var(--col-text);}
+.btn-grande{padding:.85rem 1.6rem;border-radius:50px;border:none;font-weight:900;font-size:1.05rem;color:white;background:linear-gradient(135deg,var(--col-teal),var(--col-teal-d));box-shadow:0 6px 16px rgba(42,157,143,.3);}
+.btn-grande.sec{background:white;color:var(--col-text);box-shadow:0 3px 12px var(--col-shadow);}
+.btn-grande:active,.h-btn:active,.btn-modo:active,.tile:active{transform:scale(.96);}
+
+/* ── Inicio ── */
+.home-title{text-align:center;margin-bottom:1.2rem;}
+.home-title .portada{font-size:clamp(2.2rem,7vw,3.6rem);margin-bottom:.2rem;letter-spacing:.05em;}
+.home-title h1{font-family:var(--font-tit);font-weight:400;font-size:clamp(1.9rem,5.5vw,3rem);color:var(--col-teal-d);}
+.home-title p{color:var(--col-muted);font-weight:700;margin-top:.3rem;}
+.modos{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));grid-gap:1rem;width:100%;max-width:1000px;margin-bottom:1.3rem;}
+.btn-modo{border:none;border-radius:var(--radius);padding:1.2rem 1rem;text-align:left;display:flex;flex-direction:column;color:white;box-shadow:0 6px 18px rgba(0,0,0,.12);transition:transform .15s;}
+.btn-modo:hover{transform:translateY(-4px);}
+.btn-modo .i{font-size:2.3rem;margin-bottom:.2rem;}
+.btn-modo strong{font-family:var(--font-tit);font-weight:400;font-size:1.35rem;margin-bottom:.25rem;}
+.btn-modo .d{font-size:.88rem;font-weight:700;opacity:.95;line-height:1.35;}
+.m1{background:linear-gradient(135deg,#F472B6,#DB2777);}
+.m2{background:linear-gradient(135deg,#FBBF24,#D97706);}
+.m3{background:linear-gradient(135deg,#34D399,#059669);}
+.m4{background:linear-gradient(135deg,#60A5FA,#4F46E5);}
+.opciones{display:flex;flex-wrap:wrap;justify-content:center;max-width:1000px;width:100%;background:white;border-radius:var(--radius);padding:.9rem 1rem;box-shadow:0 3px 14px var(--col-shadow);}
+.op{display:flex;flex-direction:column;align-items:center;margin:.35rem .8rem;}
+.op .lbl{font-size:.78rem;font-weight:800;color:var(--col-muted);margin-bottom:.3rem;text-transform:uppercase;letter-spacing:.04em;}
+.seg{display:inline-flex;background:#F3F4F6;border-radius:50px;padding:3px;}
+.seg button{border:none;background:none;padding:.42rem .85rem;border-radius:50px;font-weight:800;font-size:.85rem;color:var(--col-muted);}
+.seg button.on{background:white;color:var(--col-teal-d);box-shadow:0 2px 6px rgba(0,0,0,.1);}
+.nota-libro{max-width:760px;text-align:center;font-size:.78rem;color:var(--col-muted);margin-top:1.2rem;line-height:1.5;}
+
+/* ── Cabecera de juego ── */
+.game-header{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;width:100%;max-width:1000px;margin-bottom:1rem;}
+.game-header > *{margin:.25rem;}
+.gh-tit{font-family:var(--font-tit);font-size:1.3rem;color:var(--col-teal-d);flex:1;text-align:center;}
+
+/* ── Pictogramas ── */
+.pic{display:inline-flex;align-items:center;justify-content:center;width:72px;height:72px;font-size:52px;line-height:1;}
+.pic img{width:100%;height:100%;object-fit:contain;}
+.pic.xl{width:150px;height:150px;font-size:110px;}
+.pic.md{width:96px;height:96px;font-size:70px;}
+.pic.sm{width:44px;height:44px;font-size:32px;}
+
+/* ── Rejilla de emociones ── */
+.rejilla{display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));grid-gap:.8rem;width:100%;max-width:1000px;}
+.tile{background:white;border:none;border-radius:var(--radius-sm);padding:.7rem .4rem .6rem;display:flex;flex-direction:column;align-items:center;box-shadow:0 3px 10px var(--col-shadow);border-bottom:6px solid var(--emo);transition:transform .12s;}
+.tile .nom{font-size:1.02rem;margin-top:.3rem;color:var(--col-text);}
+.tile.sel{outline:4px solid var(--emo);outline-offset:2px;}
+.subtit{font-weight:800;color:var(--col-muted);margin-bottom:.8rem;text-align:center;}
+
+/* ── Preguntas ── */
+.ficha{background:white;border-radius:var(--radius);box-shadow:0 8px 28px var(--col-shadow);width:100%;max-width:760px;padding:1.4rem 1.3rem 1.2rem;display:flex;flex-direction:column;align-items:center;border-top:10px solid var(--emo);}
+.ficha .nombre{font-size:clamp(1.8rem,6vw,2.7rem);color:var(--col-text);margin:.3rem 0 .2rem;}
+.def{background:#F9FAFB;border-radius:var(--radius-sm);padding:.8rem 1rem;font-size:clamp(1rem,2.6vw,1.2rem);margin:.5rem 0 .2rem;width:100%;text-align:center;}
+.libro{font-size:.88rem;color:var(--col-muted);font-weight:700;margin-top:.4rem;}
+.pregunta{width:100%;max-width:760px;background:white;border-radius:var(--radius);box-shadow:0 6px 22px var(--col-shadow);margin-top:1rem;padding:1.2rem 1.2rem 1rem;text-align:center;}
+.pregunta .num{font-size:.82rem;font-weight:900;color:var(--col-muted);letter-spacing:.06em;}
+.pregunta .txt{font-size:clamp(1.3rem,4vw,1.9rem);margin:.5rem 0 .8rem;min-height:3.2em;display:flex;align-items:center;justify-content:center;}
+.fila-btns{display:flex;justify-content:center;flex-wrap:wrap;}
+.fila-btns > *{margin:.3rem;}
+
+/* ── Ruleta ── */
+.ruleta-wrap{position:relative;width:min(84vw,400px);height:min(84vw,400px);margin:.5rem 0 1rem;}
+.ruleta-flecha{position:absolute;top:-6px;left:50%;margin-left:-18px;width:0;height:0;border-left:18px solid transparent;border-right:18px solid transparent;border-top:34px solid var(--col-text);z-index:3;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25));}
+#ruleta{width:100%;height:100%;border-radius:50%;box-shadow:0 10px 30px rgba(0,0,0,.18);transition:transform 4.2s cubic-bezier(.12,.75,.12,1);}
+#ruleta svg{width:100%;height:100%;display:block;}
+.ruleta-centro{position:absolute;top:50%;left:50%;width:22%;height:22%;margin:-11% 0 0 -11%;border-radius:50%;background:white;border:none;box-shadow:0 3px 10px rgba(0,0,0,.25);font-family:var(--font-tit);font-size:clamp(.8rem,3vw,1.1rem);color:var(--col-teal-d);z-index:2;}
+.reto{width:100%;max-width:640px;background:white;border-radius:var(--radius);box-shadow:0 8px 28px var(--col-shadow);padding:1.2rem;text-align:center;border-top:10px solid var(--emo);animation:aparece .35s ease;}
+.reto .nombre{font-size:clamp(1.6rem,5vw,2.3rem);}
+.reto .txt{font-size:clamp(1.15rem,3.5vw,1.55rem);margin:.6rem 0 .8rem;}
+@keyframes aparece{from{opacity:0;transform:translateY(16px) scale(.97);}to{opacity:1;transform:none;}}
+
+/* ── Diario ── */
+.paso{width:100%;max-width:1000px;display:flex;flex-direction:column;align-items:center;}
+.pregunta-diario{font-size:clamp(1.5rem,4.5vw,2.2rem);text-align:center;margin-bottom:.9rem;}
+.intens{display:flex;justify-content:center;align-items:flex-end;flex-wrap:wrap;margin:.6rem 0 1rem;}
+.intens button{background:white;border:4px solid transparent;border-radius:var(--radius);margin:.4rem;padding:.8rem 1rem;box-shadow:0 3px 12px var(--col-shadow);display:flex;flex-direction:column;align-items:center;min-width:120px;}
+.intens button.on{border-color:var(--emo);}
+.intens .bola{border-radius:50%;background:var(--emo);margin-bottom:.5rem;}
+.intens span{font-size:1.15rem;}
+.chips{display:flex;flex-wrap:wrap;justify-content:center;max-width:820px;margin-bottom:1rem;}
+.chip{background:white;border:3px solid transparent;border-radius:var(--radius-sm);padding:.5rem .7rem;margin:.35rem;box-shadow:0 2px 8px var(--col-shadow);display:flex;flex-direction:column;align-items:center;min-width:104px;}
+.chip.on{border-color:var(--col-teal);background:#F0FDFA;}
+.chip span{font-size:1rem;margin-top:.2rem;}
+.nota-adulto{width:100%;max-width:560px;border:2px solid #E5E7EB;border-radius:var(--radius-sm);padding:.7rem .9rem;font-family:var(--font-ui);font-size:1rem;resize:vertical;min-height:70px;margin-bottom:1rem;outline:none;}
+.nota-adulto:focus{border-color:var(--col-teal);}
+.consejo{background:#F0FDFA;border-radius:var(--radius-sm);padding:.9rem 1rem;max-width:600px;text-align:center;margin:.6rem 0 1rem;font-size:1.1rem;}
+.hist{width:100%;max-width:760px;}
+.hist-dia{background:white;border-radius:var(--radius);box-shadow:0 3px 14px var(--col-shadow);padding:.8rem 1rem;margin-bottom:.8rem;}
+.hist-dia h3{font-size:.9rem;color:var(--col-muted);font-weight:900;margin-bottom:.4rem;}
+.hist-item{display:flex;align-items:center;padding:.35rem 0;border-top:1px dashed #E5E7EB;}
+.hist-item:first-of-type{border-top:none;}
+.hist-item .pic{margin-right:.7rem;flex-shrink:0;}
+.hist-item .info{flex:1;}
+.hist-item .info b{font-size:1.15rem;}
+.hist-item .info small{display:block;color:var(--col-muted);font-weight:700;font-size:.85rem;}
+.resumen{display:flex;flex-wrap:wrap;justify-content:center;background:white;border-radius:var(--radius);box-shadow:0 3px 14px var(--col-shadow);padding:.8rem;margin-bottom:1rem;width:100%;max-width:760px;}
+.resumen .r{display:flex;flex-direction:column;align-items:center;margin:.3rem .6rem;}
+.resumen .r b{font-size:.85rem;color:var(--col-muted);}
+.vacio{color:var(--col-muted);font-weight:700;text-align:center;padding:2rem 1rem;}
+
+/* ── ¿Cuál es cuál? ── */
+.prog-wrap{flex:1;min-width:160px;max-width:340px;}
+.prog-ronda{font-size:.8rem;font-weight:900;color:var(--col-muted);}
+.prog-bar{height:10px;background:#E5E7EB;border-radius:10px;overflow:hidden;margin-top:3px;}
+.prog-fill{height:100%;background:linear-gradient(90deg,var(--col-teal),#34D399);width:0;transition:width .4s;}
+.situacion{width:100%;max-width:760px;background:white;border-radius:var(--radius);box-shadow:0 8px 26px var(--col-shadow);padding:1.3rem 1.2rem 1rem;text-align:center;}
+.situacion .txt{font-size:clamp(1.2rem,3.6vw,1.7rem);margin-bottom:.6rem;}
+.situacion .preg{font-weight:900;color:var(--col-teal-d);font-size:1.05rem;}
+.opciones-emo{display:flex;flex-wrap:wrap;justify-content:center;margin:1rem 0;max-width:900px;}
+.opc{background:white;border:4px solid transparent;border-radius:var(--radius);margin:.45rem;padding:.8rem .7rem .7rem;width:170px;display:flex;flex-direction:column;align-items:center;box-shadow:0 4px 14px var(--col-shadow);border-bottom:8px solid var(--emo);transition:transform .12s;}
+.opc .nom{font-size:1.15rem;margin-top:.35rem;}
+.opc.ok{border-color:#10B981;background:#ECFDF5;transform:scale(1.04);}
+.opc.mal{opacity:.35;}
+.explica{width:100%;max-width:760px;border-radius:var(--radius);padding:1rem 1.1rem;text-align:center;font-size:1.1rem;line-height:1.5;}
+.explica.bien{background:#ECFDF5;}
+.explica.casi{background:#FFF7ED;}
+.estrellas{font-size:3.2rem;margin:2rem 0 .5rem;}
+#final h2{font-family:var(--font-tit);font-weight:400;font-size:2rem;color:var(--col-teal-d);margin-bottom:.4rem;}
+
+/* ── Ventanas ── */
+.overlay{position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(30,27,75,.45);display:none;align-items:center;justify-content:center;z-index:8000;padding:1rem;}
+.overlay.show{display:flex;}
+.popup-card{background:white;border-radius:var(--radius);padding:1.5rem;max-width:340px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(0,0,0,.25);}
+.popup-card h3{margin:.3rem 0 .6rem;}
+.popup-sum{font-size:1.8rem;font-weight:900;margin-bottom:.6rem;}
+.popup-input{width:110px;padding:.55rem;border-radius:12px;border:2px solid #ddd;font-size:1.4rem;text-align:center;outline:none;}
+.popup-err{color:var(--col-coral-d);font-weight:800;min-height:1.3em;margin:.4rem 0;font-size:.9rem;}
+.popup-btns{display:flex;justify-content:center;}
+.popup-btns button{margin:0 .3rem;padding:.6rem 1.2rem;border-radius:50px;border:none;font-weight:800;}
+.pb-no{background:#F3F4F6;}
+.pb-ok{background:var(--col-teal);color:white;}
+
+/* ── Confeti ── */
+.confeti{position:fixed;top:-20px;font-size:1.6rem;z-index:7000;pointer-events:none;animation:cae 2.2s linear forwards;}
+@keyframes cae{to{transform:translateY(110vh) rotate(540deg);opacity:.6;}}
+
+@media (max-height:520px) and (orientation:landscape){
+  .screen{padding-top:.5rem;}
+  .home-title .portada{display:none;}
+  .pic.xl{width:100px;height:100px;font-size:74px;}
+  .ruleta-wrap{width:min(70vh,330px);height:min(70vh,330px);}
+}
+@media print{
+  body *{visibility:hidden;}
+  #diario-hist,#diario-hist *{visibility:visible;}
+  #diario-hist{position:absolute;left:0;top:0;width:100%;}
+  .no-print{display:none !important;}
+}
+</style>
+</head>
+<body>
+
+<div style="position:fixed;bottom:10px;left:12px;z-index:9999;pointer-events:none;background:rgba(42,157,143,0.75);color:white;font-family:sans-serif;font-size:11px;font-weight:600;padding:4px 10px;border-radius:20px;letter-spacing:0.03em;" class="no-print">© Creado por Inma Merino Rus</div>
+
+<!-- ANTESALA -->
+<div id="antesala">
+  <div class="ante-card">
+    <div style="font-size:2.8rem;margin-bottom:.75rem;">😄😢😨😡</div>
+    <h2>¿Quién va a jugar?</h2>
+    <p>Escribe el nombre del niño o la niña. Así su diario de emociones se guarda con su nombre.</p>
+    <input id="ante-nombre" type="text" class="ante-input" placeholder="Nombre del niño/a…" maxlength="20" onkeydown="if(event.key==='Enter') antesalaOk()">
+    <button class="ante-btn-ok" onclick="antesalaOk()">¡Vamos a jugar! ✓</button>
+    <button class="ante-btn-skip" onclick="antesalaSinNombre()">Continuar sin nombre</button>
+    <p class="ante-legal">🔒 El nombre y el diario se guardan solo en este dispositivo. No se envían a ningún servidor.</p>
+  </div>
+</div>
+
+<!-- INICIO -->
+<div id="home" class="screen active">
+  <div class="home-topbar">
+    <button class="btn-ctrl btn-font" onclick="toggleFont()"><span id="fontLabel">abc — minúsculas</span></button>
+    <button class="btn-ctrl" onclick="requestParental('fullscreen')">⛶ Pantalla completa</button>
+    <a href="https://manosconmuchoquecontar.github.io/" class="btn-ctrl">🏠 Volver a los juegos</a>
+  </div>
+  <div class="home-title">
+    <div class="portada" aria-hidden="true">🥰😲😢😡😌</div>
+    <h1>El juego de las emociones</h1>
+    <p id="home-sub">¿A qué quieres jugar?</p>
+  </div>
+  <div class="modos">
+    <button class="btn-modo m1" onclick="irPreguntas()"><span class="i">💬</span><strong>Preguntas</strong><span class="d">Elige una emoción, descubre qué es y responde a sus preguntas.</span></button>
+    <button class="btn-modo m2" onclick="irRuleta()"><span class="i">🎡</span><strong>La ruleta</strong><span class="d">Gira la ruleta y haz el reto de la emoción que salga. ¡Para jugar en grupo!</span></button>
+    <button class="btn-modo m3" onclick="irDiario()"><span class="i">📔</span><strong>Mi diario</strong><span class="d">¿Cómo me siento hoy? Guarda tus emociones de cada día.</span></button>
+    <button class="btn-modo m4" onclick="irCual()"><span class="i">🔍</span><strong>¿Cuál es cuál?</strong><span class="d">Escucha lo que pasa y descubre qué emoción es. ¡Ojo con las que se parecen!</span></button>
+  </div>
+  <div class="opciones">
+    <div class="op"><span class="lbl">Emociones</span><div class="seg" id="op-set"><button data-v="primeras">Las primeras (8)</button><button data-v="todas">Todas (42)</button></div></div>
+    <div class="op"><span class="lbl">Imágenes</span><div class="seg" id="op-img"><button data-v="picto">Pictogramas</button><button data-v="emoji">Emojis</button></div></div>
+    <div class="op"><span class="lbl">Leer en voz alta solo</span><div class="seg" id="op-voz"><button data-v="si">Sí</button><button data-v="no">No</button></div></div>
+  </div>
+  <p class="nota-libro">📖 Material complementario <b>no oficial</b> para trabajar con el libro <i>Emocionario. Di lo que sientes</i> (Cristina Núñez Pereira y Rafael R. Valcárcel, Palabras Aladas). Las definiciones, preguntas y situaciones de este juego están escritas para él. Pictogramas: Sergio Palao · ARASAAC (CC BY-NC-SA), Gobierno de Aragón.</p>
+</div>
+
+<!-- PREGUNTAS · ELEGIR EMOCIÓN -->
+<div id="p-lista" class="screen">
+  <div class="game-header">
+    <button class="h-btn" onclick="requestParental('home')">← Inicio</button>
+    <span class="gh-tit">💬 Preguntas</span>
+    <button class="h-btn" onclick="preguntaSorpresa()">🎲 Sorpresa</button>
+  </div>
+  <p class="subtit">Elige una emoción</p>
+  <div class="rejilla" id="p-rejilla"></div>
+</div>
+
+<!-- PREGUNTAS · EMOCIÓN -->
+<div id="p-emo" class="screen">
+  <div class="game-header">
+    <button class="h-btn" onclick="showScreen('p-lista')">← Emociones</button>
+    <span class="gh-tit">💬 Preguntas</span>
+    <button class="h-btn" onclick="requestParental('fullscreen')">⛶</button>
+  </div>
+  <div class="ficha" id="p-ficha"></div>
+  <div class="pregunta" id="p-preg">
+    <div class="num" id="p-num"></div>
+    <div class="txt tx frase" id="p-txt"></div>
+    <div class="fila-btns">
+      <button class="h-btn" onclick="moverPregunta(-1)">◀ Anterior</button>
+      <button class="h-btn" onclick="leerPregunta()">🔊 Escuchar</button>
+      <button class="btn-grande" onclick="moverPregunta(1)" id="p-sig">Siguiente ▶</button>
+    </div>
+  </div>
+</div>
+
+<!-- RULETA -->
+<div id="ruleta-scr" class="screen">
+  <div class="game-header">
+    <button class="h-btn" onclick="requestParental('home')">← Inicio</button>
+    <span class="gh-tit">🎡 La ruleta</span>
+    <button class="h-btn" onclick="requestParental('fullscreen')">⛶</button>
+  </div>
+  <div class="ruleta-wrap">
+    <div class="ruleta-flecha"></div>
+    <div id="ruleta"></div>
+    <button class="ruleta-centro" onclick="girar()">¡GIRA!</button>
+  </div>
+  <div class="reto" id="reto" hidden></div>
+</div>
+
+<!-- DIARIO -->
+<div id="diario" class="screen">
+  <div class="game-header">
+    <button class="h-btn" onclick="requestParental('home')">← Inicio</button>
+    <span class="gh-tit">📔 Mi diario</span>
+    <button class="h-btn" onclick="verHistorial()">📅 Ver mi diario</button>
+  </div>
+  <div class="paso" id="d-paso1">
+    <div class="pregunta-diario tx frase" id="d-preg1">¿Cómo te sientes hoy?</div>
+    <div class="rejilla" id="d-rejilla"></div>
+  </div>
+  <div class="paso" id="d-paso2" hidden>
+    <div id="d-elegida"></div>
+    <div class="pregunta-diario tx frase">¿Cuánto?</div>
+    <div class="intens" id="d-intens"></div>
+    <div class="pregunta-diario tx frase">¿Dónde o con quién?</div>
+    <div class="chips" id="d-motivos"></div>
+    <textarea class="nota-adulto" id="d-nota" maxlength="300" placeholder="✏️ ¿Qué ha pasado? (puede escribirlo un adulto)"></textarea>
+    <div class="fila-btns">
+      <button class="btn-grande sec" onclick="diarioPaso(1)">◀ Cambiar emoción</button>
+      <button class="btn-grande" onclick="guardarDiario()">💾 Guardar en mi diario</button>
+    </div>
+  </div>
+  <div class="paso" id="d-paso3" hidden>
+    <div class="estrellas">📔✨</div>
+    <div class="pregunta-diario tx frase" id="d-hecho"></div>
+    <div class="consejo tx frase" id="d-consejo"></div>
+    <div class="fila-btns">
+      <button class="btn-grande" onclick="verHistorial()">📅 Ver mi diario</button>
+      <button class="btn-grande sec" onclick="irDiario()">➕ Añadir otra</button>
+    </div>
+  </div>
+</div>
+
+<!-- DIARIO · HISTORIAL -->
+<div id="diario-hist" class="screen">
+  <div class="game-header no-print">
+    <button class="h-btn" onclick="irDiario()">← Diario</button>
+    <span class="gh-tit">📅 <span id="h-tit">Mi diario</span></span>
+    <span>
+      <button class="h-btn" onclick="requestParental('imprimir')">🖨️</button>
+      <button class="h-btn" onclick="requestParental('borrar')">🗑️</button>
+    </span>
+  </div>
+  <h2 class="tx" id="h-print-tit" style="display:none"></h2>
+  <div class="resumen" id="h-resumen"></div>
+  <div class="hist" id="h-lista"></div>
+</div>
+
+<!-- ¿CUÁL ES CUÁL? · NIVEL -->
+<div id="c-niveles" class="screen">
+  <div class="game-header">
+    <button class="h-btn" onclick="requestParental('home')">← Inicio</button>
+    <span class="gh-tit">🔍 ¿Cuál es cuál?</span>
+    <button class="h-btn" onclick="requestParental('fullscreen')">⛶</button>
+  </div>
+  <p class="subtit">Elige un nivel</p>
+  <div class="modos" style="max-width:820px">
+    <button class="btn-modo m3" onclick="empezarCual(1)"><span class="i">🌱</span><strong>Nivel 1 · Las primeras</strong><span class="d">Alegría, tristeza, miedo, ira, asco, asombro, serenidad y amor. 3 opciones.</span></button>
+    <button class="btn-modo m2" onclick="empezarCual(2)"><span class="i">🪞</span><strong>Nivel 2 · Se parecen</strong><span class="d">Cada situación con sus emociones parecidas: ira o irritación, culpa o remordimiento…</span></button>
+    <button class="btn-modo m4" onclick="empezarCual(3)"><span class="i">🧠</span><strong>Nivel 3 · Experto</strong><span class="d">Las 42 emociones del libro, con 4 opciones.</span></button>
+  </div>
+</div>
+
+<!-- ¿CUÁL ES CUÁL? · JUEGO -->
+<div id="c-juego" class="screen">
+  <div class="game-header">
+    <button class="h-btn" onclick="requestParental('cual')">← Niveles</button>
+    <div class="prog-wrap"><span class="prog-ronda">Situación <span id="c-ronda">1</span>/<span id="c-total">10</span></span><div class="prog-bar"><div class="prog-fill" id="c-prog"></div></div></div>
+    <span class="h-btn">⭐ <span id="c-pts">0</span></span>
+  </div>
+  <div class="situacion">
+    <div class="txt tx frase" id="c-sit"></div>
+    <div class="fila-btns"><button class="h-btn" onclick="leerSituacion()">🔊 Escuchar</button></div>
+    <div class="preg tx frase" id="c-preg">¿Qué siente?</div>
+  </div>
+  <div class="opciones-emo" id="c-opc"></div>
+  <div class="explica" id="c-exp" hidden></div>
+  <div class="fila-btns" style="margin-top:.8rem"><button class="btn-grande" id="c-sig" onclick="siguienteCual()" hidden>Siguiente ▶</button></div>
+</div>
+
+<!-- FINAL -->
+<div id="final" class="screen">
+  <div class="estrellas" id="fin-estrellas">⭐⭐⭐</div>
+  <h2 id="fin-titulo">¡Muy bien!</h2>
+  <p id="fin-texto" style="font-weight:700;color:var(--col-muted);margin-bottom:1rem"></p>
+  <div class="fila-btns">
+    <button class="btn-grande" onclick="empezarCual(nivelCual)">🔁 Otra vez</button>
+    <button class="btn-grande sec" onclick="showScreen('c-niveles')">🔍 Elegir nivel</button>
+    <button class="btn-grande sec" onclick="showScreen('home')">🏠 Inicio</button>
+  </div>
+</div>
+
+<!-- CONTROL PARENTAL -->
+<div class="overlay" id="parentalOverlay">
+  <div class="popup-card">
+    <div style="font-size:2rem">🔒</div>
+    <h3>Control parental</h3>
+    <div class="popup-sum" id="parentalSum"></div>
+    <input class="popup-input" type="number" id="parentalInput" placeholder="?" onkeydown="if(event.key==='Enter') checkParental()">
+    <div class="popup-err" id="parentalErr"></div>
+    <div class="popup-btns"><button class="pb-no" onclick="closeParental()">Cancelar</button><button class="pb-ok" onclick="checkParental()">Aceptar</button></div>
+  </div>
+</div>
+
+<script>
+/* ════════ LAS 42 EMOCIONES ════════
+   n: nombre · e: emoji · c: color · d: qué es (texto propio)
+   p: preguntas · s: situaciones para «¿Cuál es cuál?» · par: emociones parecidas
+   a: agradable (true) o desagradable (false), para el consejo del diario */
+var EMOCIONES = [
+{id:'ternura',n:'Ternura',e:'🥰',c:'#F9A8D4',a:true,par:['amor','compasion'],
+ d:'Es un cariño suave que sentimos ante algo pequeño, frágil o muy querido. Nos dan ganas de cuidarlo y tratarlo con delicadeza.',
+ p:['¿Qué te produce ternura?','¿Qué animal te da más ternura? ¿Por qué?','¿Cómo tratas algo que te da ternura?','¿A quién le has dado tú ternura alguna vez?','¿Cómo se pone tu cara cuando sientes ternura?'],
+ s:['Ves un gatito recién nacido durmiendo hecho una bolita y te dan ganas de acariciarlo muy despacito.','Tu hermano pequeño se queda dormido abrazado a su peluche y lo tapas con cuidado.']},
+{id:'amor',n:'Amor',e:'❤️',c:'#F43F5E',a:true,par:['ternura','gratitud'],
+ d:'Es querer mucho a alguien o a algo: desear que esté bien, cuidarlo y disfrutar de estar a su lado.',
+ p:['¿A quién quieres mucho?','¿Cómo demuestras que quieres a alguien?','¿Cómo sabes que alguien te quiere?','¿Se puede querer a un animal o a un lugar? ¿A cuál quieres tú?','¿Qué notas en el cuerpo cuando abrazas a alguien que quieres?'],
+ s:['Cada noche le das un beso a tu abuela y le dices que es la mejor del mundo.','Cuando tu madre llega a casa, corres a abrazarla porque la has echado de menos todo el día.']},
+{id:'odio',n:'Odio',e:'👿',c:'#7F1D1D',a:false,par:['ira','hostilidad'],
+ d:'Es un rechazo muy fuerte y duradero hacia algo o alguien. Nos hace sentir mal por dentro y, si lo guardamos, nos hace daño.',
+ p:['¿Qué es lo contrario del odio?','¿Es lo mismo enfadarse que odiar? ¿Por qué?','¿Por qué crees que el odio hace daño a quien lo siente?','¿Qué podemos hacer para que el odio no crezca?'],
+ s:['Desde hace meses, cada vez que ves a un compañero sientes un rechazo enorme y le deseas cosas malas.','No soportas ni oír el nombre de una persona, y ese rechazo tan fuerte no se te pasa nunca.']},
+{id:'ira',n:'Ira',e:'😡',c:'#DC2626',a:false,par:['irritacion','odio'],
+ d:'Es un enfado muy fuerte que llega de golpe, como un volcán. El cuerpo se calienta y dan ganas de gritar o de golpear.',
+ p:['¿Qué te hace enfadar muchísimo?','¿Qué le pasa a tu cuerpo cuando sientes ira?','¿Qué puedes hacer para calmarte cuando estás muy enfadado?','¿Has hecho algo con ira de lo que luego te arrepentiste?','Si la ira fuera un animal, ¿cuál sería?'],
+ s:['Alguien rompe a propósito el dibujo que te ha costado toda la tarde y sientes que vas a explotar.','Tu primo te quita el juguete, lo tira al suelo y lo pisa. Te pones rojo y gritas con todas tus fuerzas.']},
+{id:'irritacion',n:'Irritación',e:'😤',c:'#F97316',a:false,par:['ira','tension'],
+ d:'Es un enfado pequeño que aparece cuando algo nos molesta una y otra vez. Nos pone de mal humor, aunque no explotemos.',
+ p:['¿Qué cosas pequeñas te molestan mucho?','¿Qué ruido te irrita?','¿Cómo te das cuenta de que te estás irritando?','¿Qué haces para que una molestia no se convierta en un gran enfado?'],
+ s:['Un compañero no para de dar golpecitos con el lápiz en la mesa mientras intentas concentrarte.','Tu hermana repite tu nombre veinte veces seguidas solo para fastidiarte, y resoplas de mal humor.']},
+{id:'tension',n:'Tensión',e:'😬',c:'#9333EA',a:false,par:['miedo','inseguridad'],
+ d:'Es notar el cuerpo duro y nervioso, como una cuerda muy estirada, cuando algo importante está a punto de pasar.',
+ p:['¿Cuándo sientes tensión?','¿En qué parte del cuerpo la notas?','¿Qué te ayuda a soltar la tensión?','¿Te pones en tensión antes de un examen o de un partido?'],
+ s:['Estás a punto de lanzar el penalti decisivo y todos te miran en silencio.','Mañana actúas en el teatro del cole, tienes el cuerpo agarrotado y no puedes estarte quieto.']},
+{id:'alivio',n:'Alivio',e:'😮‍💨',c:'#22D3EE',a:true,par:['serenidad','satisfaccion'],
+ d:'Es lo que sentimos cuando por fin termina algo que nos preocupaba o nos dolía. Es como quitarse una mochila muy pesada.',
+ p:['¿Cuándo has sentido alivio?','¿Qué haces con el cuerpo cuando sientes alivio?','¿De qué preocupación te gustaría librarte?','¿Quién te ayuda a sentir alivio?'],
+ s:['Creías que habías perdido a tu perro y, de repente, aparece moviendo la cola. Sueltas todo el aire.','Terminas el examen que tanto te preocupaba y por fin dejas de estar nervioso.']},
+{id:'serenidad',n:'Serenidad',e:'😌',c:'#5EEAD4',a:true,par:['alivio','aceptacion'],
+ d:'Es estar en calma por dentro y por fuera, tranquilos y en paz, como el agua de un lago sin olas.',
+ p:['¿Dónde te sientes más tranquilo?','¿Qué haces para estar en calma?','¿Cómo es tu respiración cuando estás sereno?','¿Qué sonido te da paz?'],
+ s:['Estás tumbado en la hierba mirando las nubes, sin prisa y respirando despacio.','Después del baño, con el pijama puesto, escuchas un cuento con la luz suave.']},
+{id:'felicidad',n:'Felicidad',e:'😊',c:'#FACC15',a:true,par:['alegria','satisfaccion'],
+ d:'Es sentirnos bien con nuestra vida durante mucho tiempo: contentos con lo que tenemos y con las personas que nos rodean.',
+ p:['¿Qué te hace feliz?','¿Cómo sería para ti un día feliz?','¿Qué puedes hacer para que otra persona sea feliz?','¿Se puede ser feliz con cosas pequeñas? ¿Con cuáles?'],
+ s:['Piensas en tu familia, tus amigos y tu casa, y sientes que tu vida está llena de cosas buenas.','Llevas todo el verano en el pueblo jugando con tus primos y cada día te sientes a gusto.']},
+{id:'alegria',n:'Alegría',e:'😄',c:'#FDE047',a:true,par:['felicidad','euforia'],
+ d:'Es una emoción que llega de pronto cuando pasa algo bueno. Dan ganas de reír, de saltar y de compartirlo.',
+ p:['¿Qué te ha dado alegría hoy?','¿Cómo se nota la alegría en tu cuerpo?','¿Con quién te gusta compartir tus alegrías?','¿Qué canción te pone alegre?'],
+ s:['Tu amigo te dice que viene a tu cumpleaños y das saltos de contento.','Abres la puerta y descubres que ha venido tu tía, a la que hacía mucho que no veías. ¡Te ríes sin parar!']},
+{id:'tristeza',n:'Tristeza',e:'😢',c:'#60A5FA',a:false,par:['melancolia','decepcion'],
+ d:'Es lo que sentimos cuando perdemos algo o a alguien, o cuando algo sale mal. Nos quedamos sin fuerzas y a veces lloramos.',
+ p:['¿Qué te pone triste?','¿Qué te ayuda cuando estás triste?','¿Está bien llorar? ¿Por qué?','¿Cómo puedes ayudar a un amigo que está triste?'],
+ s:['Tu mejor amigo se muda a otra ciudad y ya no podréis jugar juntos cada día.','Has perdido tu peluche favorito y lloras en tu cama.']},
+{id:'compasion',n:'Compasión',e:'🤲',c:'#C4B5FD',a:true,par:['ternura','tristeza'],
+ d:'Es sentir el dolor de otra persona como si fuera un poco nuestro, y querer ayudarla.',
+ p:['¿Cuándo has sentido compasión?','¿Qué puedes hacer si ves a alguien sufrir?','¿Cómo te sientes cuando ayudas a alguien?','¿Alguien te ha ayudado a ti cuando lo pasabas mal?'],
+ s:['Ves a un niño solo llorando en el patio y vas a preguntarle qué le pasa.','Un perrito tiembla de frío en la calle y quieres darle algo para abrigarse.']},
+{id:'remordimiento',n:'Remordimiento',e:'😣',c:'#94A3B8',a:false,par:['culpa','verguenza'],
+ d:'Es un malestar que nos «muerde» por dentro cuando hemos hecho algo mal y no dejamos de pensar en ello.',
+ p:['¿Has sentido remordimiento alguna vez?','¿Qué puedes hacer para que el remordimiento se vaya?','¿Por qué es importante pedir perdón?','¿Cómo te sientes después de arreglar algo que hiciste mal?'],
+ s:['Ayer le dijiste algo feo a tu amiga y hoy no puedes dejar de pensar en ello.','Le mentiste a tu madre y por la noche no te duermes dándole vueltas y vueltas.']},
+{id:'culpa',n:'Culpa',e:'😔',c:'#78716C',a:false,par:['remordimiento','verguenza'],
+ d:'Es sentir que somos responsables de algo malo que ha pasado. Nos empuja a reparar el daño.',
+ p:['¿Qué haces cuando te sientes culpable?','¿Te has sentido culpable de algo que no era culpa tuya?','¿Cómo se arregla un error?','¿Qué le dirías a un amigo que se siente culpable?'],
+ s:['Jugando a la pelota en casa rompes el jarrón y sabes que ha sido por tu culpa.','Sin querer, empujas a tu compañero y se hace una herida en la rodilla.']},
+{id:'verguenza',n:'Vergüenza',e:'😳',c:'#FB7185',a:false,par:['timidez','culpa'],
+ d:'Es lo que sentimos cuando creemos que los demás nos miran o nos juzgan. Nos ponemos colorados y queremos escondernos.',
+ p:['¿Cuándo te da vergüenza?','¿Te pones colorado cuando tienes vergüenza?','¿Qué te ayuda a que se te pase?','¿Es lo mismo la vergüenza que la timidez?'],
+ s:['Te tropiezas delante de toda la clase y todos se ríen.','Se te escapa un eructo enorme en la comida con invitados y te pones rojo como un tomate.']},
+{id:'inseguridad',n:'Inseguridad',e:'😟',c:'#FCD34D',a:false,par:['timidez','tension'],
+ d:'Es dudar de nosotros mismos y pensar que no seremos capaces de hacer algo bien.',
+ p:['¿En qué te sientes inseguro?','¿Qué te ayuda a confiar en ti?','¿Qué cosas haces muy bien?','¿Qué le dirías a alguien que piensa que no es capaz?'],
+ s:['Te piden que salgas a la pizarra y piensas que lo vas a hacer todo mal.','Quieres apuntarte a fútbol, pero dudas de si serás lo bastante bueno.']},
+{id:'timidez',n:'Timidez',e:'🙈',c:'#FDBA74',a:false,par:['verguenza','inseguridad'],
+ d:'Es sentir apuro al hablar o al estar con otras personas, sobre todo si no las conocemos.',
+ p:['¿Con quién te da timidez hablar?','¿Qué haces cuando sientes timidez?','¿Cómo puedes ayudar a un niño tímido a jugar contigo?','¿Hay algo que antes te daba timidez y ahora no?'],
+ s:['Llegas a un cumpleaños donde no conoces a nadie y te quedas pegado a tu padre.','Un niño nuevo te saluda y tú miras al suelo sin saber qué decir.']},
+{id:'confusion',n:'Confusión',e:'😵‍💫',c:'#A78BFA',a:false,par:['asombro','inseguridad'],
+ d:'Es no entender bien lo que pasa o no saber qué hacer. La cabeza parece un lío de ideas.',
+ p:['¿Cuándo te has sentido confundido?','¿Qué puedes hacer cuando no entiendes algo?','¿A quién le preguntas cuando estás hecho un lío?','¿Qué cosa te parece muy liosa?'],
+ s:['La profe explica muy deprisa las normas de un juego nuevo y no sabes qué tienes que hacer.','Te dicen que gires a la derecha, luego a la izquierda, luego otra vez a la derecha… y ya no sabes por dónde ir.']},
+{id:'miedo',n:'Miedo',e:'😨',c:'#6366F1',a:false,par:['tension','inseguridad'],
+ d:'Es una alarma que se enciende cuando sentimos peligro. El corazón va deprisa y dan ganas de huir o de escondernos.',
+ p:['¿A qué tienes miedo?','¿Qué haces cuando tienes miedo?','¿Quién te ayuda cuando tienes miedo?','¿Hay algo que antes te daba miedo y ya no?','¿Para qué crees que sirve el miedo?'],
+ s:['Se va la luz por la noche, oyes un ruido extraño y te tapas con la manta.','Un perro muy grande corre ladrando hacia ti y tu corazón late muy fuerte.']},
+{id:'asombro',n:'Asombro',e:'😲',c:'#06B6D4',a:true,par:['confusion','admiracion'],
+ d:'Es la sorpresa que sentimos ante algo nuevo, raro o maravilloso. Abrimos mucho los ojos y la boca.',
+ p:['¿Qué es lo más asombroso que has visto?','¿Qué cara pones cuando algo te asombra?','¿Qué te gustaría descubrir?','¿Qué animal te parece asombroso?'],
+ s:['En el acuario ves por primera vez un tiburón enorme pasar por encima de tu cabeza.','Un mago saca un conejo de un sombrero vacío y abres la boca sin poder creerlo.']},
+{id:'asco',n:'Asco',e:'🤢',c:'#84CC16',a:false,par:['odio','hostilidad'],
+ d:'Es un rechazo que sentimos ante algo sucio, que huele mal o que sabe mal. Nos dan ganas de apartarnos.',
+ p:['¿Qué te da asco?','¿Qué cara pones cuando algo te da asco?','¿Hay alguna comida que te dé asco?','¿Para qué crees que sirve el asco?'],
+ s:['Abres el cubo de la basura, sale un olor horrible y te tapas la nariz.','Muerdes una manzana y dentro hay un gusano.']},
+{id:'hostilidad',n:'Hostilidad',e:'😾',c:'#B91C1C',a:false,par:['odio','irritacion'],
+ d:'Es tratar a alguien con antipatía, como si fuera un enemigo: sin ganas de ayudarle ni de estar cerca.',
+ p:['¿Cómo te sientes si alguien te trata con hostilidad?','¿Por qué crees que alguien se comporta así?','¿Qué podemos hacer para que un grupo se lleve mejor?','¿Cómo se puede convertir a un rival en amigo?'],
+ s:['Llega un compañero nuevo a tu equipo y, sin conocerlo, decides no pasarle nunca el balón y mirarlo mal.','Dos grupos del patio se miran con cara de pocos amigos y no se dejan jugar.']},
+{id:'aceptacion',n:'Aceptación',e:'🤝',c:'#34D399',a:true,par:['serenidad','gratitud'],
+ d:'Es recibir a los demás, y a nosotros mismos, tal como somos: con lo bueno y con lo menos bueno.',
+ p:['¿Qué es lo que más te gusta de ti?','¿Te sientes aceptado en tu clase?','¿Cómo puedes hacer que alguien se sienta aceptado?','¿Hay algo que no puedes cambiar y has aprendido a aceptar?'],
+ s:['Un niño nuevo se comunica con signos y en tu grupo todos aprenden algunos para jugar con él.','No eres el más rápido de la clase, pero estás a gusto contigo y disfrutas del partido igual.']},
+{id:'incomprension',n:'Incomprensión',e:'🤷',c:'#FCA5A5',a:false,par:['soledad','frustracion'],
+ d:'Es sentir que los demás no entienden lo que pensamos o sentimos, aunque intentemos explicarlo.',
+ p:['¿Alguna vez has sentido que no te entendían?','¿Qué puedes hacer para que te entiendan?','¿Cómo puedes escuchar mejor a los demás?','¿Quién te entiende mejor?'],
+ s:['Intentas explicar por qué estás enfadado, pero nadie te escucha y te dicen que exageras.','Le cuentas a un adulto que tienes miedo y te contesta que eso es una tontería.']},
+{id:'desamparo',n:'Desamparo',e:'🥺',c:'#93C5FD',a:false,par:['soledad','miedo'],
+ d:'Es sentirse solo y sin protección, sin nadie que nos ayude o nos cuide.',
+ p:['¿Quién te protege?','¿Qué harías si te perdieras?','¿Cómo podemos ayudar a quien se siente desamparado?','¿Qué te hace sentir seguro?'],
+ s:['Te pierdes en un centro comercial enorme y no ves a nadie de tu familia.','Un pajarito se ha caído del nido y está solo en el suelo, sin su madre.']},
+{id:'soledad',n:'Soledad',e:'🌧️',c:'#818CF8',a:false,par:['desamparo','tristeza'],
+ d:'Es sentir que no tenemos compañía. A veces la buscamos para descansar y otras veces duele.',
+ p:['¿Te gusta estar solo a veces? ¿Para qué?','¿Cuándo te has sentido solo sin quererlo?','¿Qué harías si ves a alguien solo en el patio?','¿Con quién te gusta estar?'],
+ s:['En el recreo todos juegan en grupos y tú estás sentado en un banco sin nadie.','Pasas la tarde en casa sin nadie con quien hablar ni jugar.']},
+{id:'nostalgia',n:'Nostalgia',e:'📷',c:'#D8B4FE',a:false,par:['melancolia','tristeza'],
+ d:'Es echar de menos personas, lugares o momentos del pasado. Mezcla un poco de tristeza con recuerdos bonitos.',
+ p:['¿Qué echas de menos?','¿Qué recuerdo bonito tienes?','¿A qué lugar te gustaría volver?','¿Qué haces cuando echas de menos a alguien?'],
+ s:['Miras fotos de cuando eras pequeño en la playa con tus abuelos y sonríes, un poco triste.','Encuentras el juguete con el que jugabas en tu antigua casa y te acuerdas de aquellos días.']},
+{id:'melancolia',n:'Melancolía',e:'🌫️',c:'#A5B4FC',a:false,par:['nostalgia','tristeza'],
+ d:'Es una tristeza suave y tranquila que dura un buen rato, a veces sin saber muy bien por qué.',
+ p:['¿Qué te hace sentir melancólico?','¿Qué música o qué tiempo te ponen así?','¿Qué haces para animarte?','¿Es igual que la tristeza? ¿En qué se diferencia?'],
+ s:['Una tarde gris de lluvia miras por la ventana sin ganas de nada, un poco triste, y no sabes por qué.','Escuchas una canción lenta y te quedas pensativo y apagado toda la tarde.']},
+{id:'aburrimiento',n:'Aburrimiento',e:'🥱',c:'#CBD5E1',a:false,par:['desaliento','melancolia'],
+ d:'Es sentir que no hay nada interesante que hacer. El tiempo parece ir muy despacio.',
+ p:['¿Cuándo te aburres?','¿Qué haces cuando te aburres?','¿Puede servir el aburrimiento para inventar cosas nuevas?','Inventa un juego para no aburrirte.'],
+ s:['Llevas una hora esperando en la sala del médico y no hay nada que hacer.','Llueve, no puedes salir y miras el reloj una y otra vez. ¡Qué lento pasa el tiempo!']},
+{id:'ilusion',n:'Ilusión',e:'✨',c:'#FDE68A',a:true,par:['entusiasmo','deseo'],
+ d:'Es esperar con alegría algo bueno que va a pasar. Nos dan ganas de que llegue pronto.',
+ p:['¿Qué te hace ilusión?','¿Qué estás esperando con muchas ganas?','¿Qué sueño te gustaría cumplir?','¿Cómo te sientes la noche antes de algo especial?'],
+ s:['Quedan tres días para la excursión y cada noche piensas en lo bien que lo vas a pasar.','Has escrito tu carta a los Reyes Magos y te imaginas cómo será la mañana del 6 de enero.']},
+{id:'entusiasmo',n:'Entusiasmo',e:'🤩',c:'#FB923C',a:true,par:['ilusion','euforia'],
+ d:'Es tener muchísimas ganas y energía para hacer algo que nos gusta.',
+ p:['¿Qué haces con entusiasmo?','¿Cómo se nota cuando alguien tiene entusiasmo?','¿Qué actividad te llena de energía?','¿Contagias tu entusiasmo a los demás?'],
+ s:['La profe propone hacer un huerto en el cole y tú levantas la mano el primero, lleno de energía.','Empiezas a construir una cabaña con tus amigos y no quieres parar en toda la tarde.']},
+{id:'euforia',n:'Euforia',e:'🥳',c:'#F472B6',a:true,par:['alegria','entusiasmo'],
+ d:'Es una alegría enorme que se desborda. Nos dan ganas de gritar, saltar y bailar sin parar.',
+ p:['¿Cuándo has sentido euforia?','¿Qué haces con el cuerpo cuando estás eufórico?','¿Es fácil calmarse después?','¿Qué cosa te haría saltar de alegría?'],
+ s:['Tu equipo marca el gol de la victoria en el último segundo y saltas gritando con todos.','Te dicen que vais al parque de atracciones y corres por toda la casa gritando de alegría.']},
+{id:'desaliento',n:'Desaliento',e:'😞',c:'#9CA3AF',a:false,par:['frustracion','decepcion'],
+ d:'Es perder las ganas y la fuerza para seguir intentándolo, como si ya no mereciera la pena.',
+ p:['¿Cuándo te has sentido sin ganas de seguir?','¿Qué te da ánimo?','¿Qué le dirías a un amigo desanimado?','¿Hay algo que conseguiste después de intentarlo muchas veces?'],
+ s:['Llevas toda la semana intentando montar en bici sin ruedines, te caes otra vez y piensas que ya no lo vas a intentar más.','Por más que estudias, las cuentas te siguen saliendo mal y te quedas sin ganas de seguir.']},
+{id:'decepcion',n:'Decepción',e:'😕',c:'#A8A29E',a:false,par:['tristeza','frustracion'],
+ d:'Es lo que sentimos cuando algo que esperábamos no pasa o no es como lo imaginábamos.',
+ p:['¿Qué te ha decepcionado alguna vez?','¿Qué haces cuando algo no sale como esperabas?','¿Has decepcionado tú a alguien?','¿Cómo se pasa una decepción?'],
+ s:['Llevabas toda la semana esperando ir al parque y el sábado llueve y no podéis salir.','Tu amigo te prometió que vendría a jugar y al final no aparece.']},
+{id:'frustracion',n:'Frustración',e:'😫',c:'#EA580C',a:false,par:['desaliento','ira'],
+ d:'Es el enfado que sentimos cuando no conseguimos algo que queremos, por más que lo intentamos.',
+ p:['¿Qué te frustra?','¿Qué haces cuando algo no te sale?','¿Qué puedes decirte para no rendirte?','¿Pedir ayuda puede quitar la frustración?'],
+ s:['La torre de bloques se cae por quinta vez justo cuando ibas a poner la última pieza, y das un golpe en la mesa.','No consigues pasar de nivel en el videojuego por más que lo intentas y sueltas el mando enfadado.']},
+{id:'admiracion',n:'Admiración',e:'🌟',c:'#FBBF24',a:true,par:['envidia','asombro'],
+ d:'Es sentir que alguien hace algo muy bien o es muy valioso, y nos gustaría aprender de esa persona.',
+ p:['¿A quién admiras? ¿Por qué?','¿Qué haces tú que otros admiran?','¿Cómo le dices a alguien que le admiras?','¿Qué te gustaría aprender de alguien a quien admiras?'],
+ s:['Ves a tu prima tocar el piano maravillosamente y piensas que te gustaría tocar como ella algún día.','Ves a una bombera rescatar a un gato de un árbol y piensas que es muy valiente y que quieres ser como ella.']},
+{id:'envidia',n:'Envidia',e:'😒',c:'#65A30D',a:false,par:['admiracion','deseo'],
+ d:'Es el malestar que sentimos cuando otra persona tiene algo que queremos, y nos fastidia que lo tenga ella.',
+ p:['¿Has sentido envidia alguna vez? ¿De qué?','¿Es lo mismo envidia que admiración?','¿Qué puedes hacer cuando sientes envidia?','¿Cómo te sientes si alguien te tiene envidia?'],
+ s:['Tu compañero estrena las zapatillas que tú querías y te fastidia que él las tenga y tú no.','A tu hermano le regalan una bici nueva y, en el fondo, deseas que se le rompa.']},
+{id:'deseo',n:'Deseo',e:'🤞',c:'#F59E0B',a:true,par:['ilusion','envidia'],
+ d:'Es tener muchas ganas de conseguir algo o de que pase algo.',
+ p:['¿Qué deseas más que nada?','Si tuvieras tres deseos, ¿cuáles pedirías?','¿Se pueden cumplir los deseos con esfuerzo?','¿Qué deseas para tu familia?'],
+ s:['Ves en el escaparate un juego de construcción y no dejas de pensar en tenerlo.','Antes de soplar las velas, cierras los ojos y piensas con todas tus fuerzas en lo que quieres.']},
+{id:'satisfaccion',n:'Satisfacción',e:'👍',c:'#4ADE80',a:true,par:['orgullo','placer'],
+ d:'Es sentirnos bien por algo que hemos hecho o conseguido, o porque tenemos lo que necesitábamos.',
+ p:['¿Qué has hecho hoy que te haga sentir satisfecho?','¿Cómo te sientes al terminar un trabajo bien hecho?','¿Qué te gustaría conseguir?','¿Qué te costó mucho y al final lograste?'],
+ s:['Terminas el puzle de 500 piezas y lo miras completo, contento con tu trabajo.','Después de toda la tarde ordenando tu habitación, la miras y piensas: «¡Qué bien me ha quedado!».']},
+{id:'orgullo',n:'Orgullo',e:'🏅',c:'#D97706',a:true,par:['satisfaccion','admiracion'],
+ d:'Es sentirnos muy bien con nosotros mismos, o con alguien querido, por algo que se ha conseguido. Si es demasiado, nos vuelve presumidos.',
+ p:['¿De qué te sientes orgulloso?','¿Quién se siente orgulloso de ti?','¿De quién estás orgulloso tú?','¿Cuándo el orgullo deja de ser bueno?'],
+ s:['Te dan un diploma delante de todo el cole, tus padres aplauden y levantas la cabeza muy contento de ti.','Tu hermana pequeña aprende a leer porque tú la has ayudado, y se lo cuentas a todo el mundo.']},
+{id:'placer',n:'Placer',e:'😋',c:'#EC4899',a:true,par:['satisfaccion','serenidad'],
+ d:'Es una sensación agradable que notamos con los sentidos: un sabor rico, un abrazo, el sol en la piel.',
+ p:['¿Qué comida te da más placer?','¿Qué sonido, olor o caricia te gusta mucho?','¿Qué es lo más agradable de tu día?','¿Qué haces para disfrutar?'],
+ s:['Te comes un helado de tu sabor favorito en un día de mucho calor y cierras los ojos para saborearlo.','Te metes en un baño calentito y notas todo el cuerpo relajado y a gusto.']},
+{id:'gratitud',n:'Gratitud',e:'🙏',c:'#10B981',a:true,par:['amor','admiracion'],
+ d:'Es sentirnos agradecidos por algo bueno que alguien nos ha dado o ha hecho por nosotros.',
+ p:['¿A quién le darías las gracias hoy?','¿Por qué cosas estás agradecido?','¿Cómo puedes mostrar tu gratitud?','¿Cómo te sientes cuando alguien te da las gracias?'],
+ s:['Un compañero te presta su abrigo cuando tienes frío y tú quieres hacer algo bonito por él.','Tu profe te ha ayudado mucho este curso y le haces un dibujo para darle las gracias.']}
+];
+var POR_ID = {}; EMOCIONES.forEach(function (x) { POR_ID[x.id] = x; });
+var PRIMERAS = ['alegria','tristeza','miedo','ira','asco','asombro','serenidad','amor'];
+
+/* Retos de la ruleta ({e} = nombre de la emoción) */
+var RETOS = [
+  {i:'🗣️',t:'Cuenta una vez que sentiste {e}.'},
+  {i:'🎭',t:'Pon cara de {e}. ¿Lo saben ver los demás?'},
+  {i:'📖',t:'Busca {e} en tu Emocionario y mira el dibujo. ¿Qué ves?'},
+  {i:'🫀',t:'¿Qué le pasa a tu cuerpo cuando sientes {e}?'},
+  {i:'🎨',t:'¿De qué color sería {e}? ¿Por qué?'},
+  {i:'🐾',t:'Si {e} fuera un animal, ¿cuál sería?'},
+  {i:'📚',t:'Inventa una pequeña historia en la que alguien sienta {e}.'},
+  {i:'🤟',t:'Haz un gesto o un signo para {e}.'},
+  {i:'❓',t:'PREGUNTA'}
+];
+var RETO_DESAGRADABLE = {i:'🧘',t:'¿Qué puedes hacer cuando sientes {e} para estar mejor?'};
+var RETO_AGRADABLE = {i:'🎁',t:'¿Qué puedes hacer para que otra persona sienta {e}?'};
+
+/* Diario */
+var MOTIVOS = [
+  {k:'casa',t:'En casa',e:'🏠'},{k:'colegio',t:'En el cole',e:'🏫'},{k:'amigos',t:'Con amigos',e:'🧒'},
+  {k:'familia',t:'Con la familia',e:'👨‍👩‍👧'},{k:'jugar',t:'Jugando',e:'⚽'},{k:'comer',t:'Comiendo',e:'🍽️'},
+  {k:'dormir',t:'Al dormir',e:'🛏️'},{k:'no saber',t:'No lo sé',e:'🤔'}
+];
+var INTENS = [{v:1,t:'Un poco',s:34},{v:2,t:'Bastante',s:56},{v:3,t:'Muchísimo',s:80}];
+var CONSEJOS = [
+  'Respira hondo tres veces, muy despacio, como si olieras una flor y soplaras una vela.',
+  'Cuéntaselo a alguien que te quiera. Hablar ayuda.',
+  'Pide un abrazo. Los abrazos calman.',
+  'Dibuja lo que sientes. ¿De qué color es?',
+  'Bebe un poco de agua y busca un rincón tranquilo un ratito.',
+  'Aprieta fuerte los puños, cuenta hasta cinco y suéltalos despacio.'
+];
+
+/* ════════ ESTADO Y AJUSTES ════════ */
+var playerName = '', fontMode = 'lower';
+function leer(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+function guardar(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+var op = leer('emociones-op') || {};
+if (!op.set) op.set = 'todas'; if (!op.img) op.img = 'picto'; if (!op.voz) op.voz = 'si';
+
+function conjunto() { return op.set === 'primeras' ? PRIMERAS.map(function (id) { return POR_ID[id]; }) : EMOCIONES.slice(); }
+function mezclar(a) { a = a.slice(); for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function azar(a) { return a[Math.floor(Math.random() * a.length)]; }
+function minus(s) { return s.toLowerCase(); }
+function esc(s) { return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+
+/* ════════ SONIDO Y VOZ ════════ */
+var ac = null;
+function audio() { try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === 'suspended') ac.resume(); return ac; } catch (e) { return null; } }
+function tono(f, t0, dur, tipo, vol, fFin) {
+  var a = audio(); if (!a) return;
+  var t = a.currentTime + t0, o = a.createOscillator(), g = a.createGain();
+  o.type = tipo || 'sine'; o.frequency.setValueAtTime(f, t); if (fFin) o.frequency.exponentialRampToValueAtTime(fFin, t + dur);
+  g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .006); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(g); g.connect(a.destination); o.start(t); o.stop(t + dur + .05);
+}
+function bien() { [523, 659, 784, 1047].forEach(function (f, i) { tono(f, i * .09, .35, 'triangle', .2); }); }
+function flojo() { tono(330, 0, .25, 'sine', .2, 260); }
+function clic() { tono(1200, 0, .03, 'square', .05); }
+var voz = null;
+function elegirVoz() {
+  var vs = (window.speechSynthesis ? speechSynthesis.getVoices() : []).filter(function (v) { return /^es/i.test(v.lang); });
+  voz = vs.filter(function (v) { return /es-ES/i.test(v.lang) && /(female|mujer|helena|laura|elvira|lucia|monica|paulina|google español$)/i.test(v.name); })[0] || vs.filter(function (v) { return /es-ES/i.test(v.lang); })[0] || vs[0] || null;
+}
+function hablar(t) {
+  if (!window.speechSynthesis) return;
+  speechSynthesis.cancel();
+  var u = new SpeechSynthesisUtterance(t); u.lang = 'es-ES'; u.rate = .85; if (voz) u.voice = voz;
+  speechSynthesis.speak(u);
+}
+function hablarSiAuto(t) { if (op.voz === 'si') setTimeout(function () { hablar(t); }, 250); }
+if (window.speechSynthesis) { speechSynthesis.onvoiceschanged = elegirVoz; elegirVoz(); }
+
+/* ════════ PICTOGRAMAS ARASAAC (con emoji de reserva) ════════ */
+var cachePic = leer('caa-pictos') || {};
+var pendientes = {};
+function buscarPic(tipo, p) {
+  return fetch('https://api.arasaac.org/v1/pictograms/es/' + tipo + '/' + encodeURIComponent(p))
+    .then(function (r) { return r.ok ? r.json() : []; })
+    .then(function (d) { return d && d.length ? d[0]._id : null; });
+}
+function pictoId(p) {
+  p = String(p).toLowerCase().trim();
+  if (cachePic[p] != null) return Promise.resolve(cachePic[p]);
+  if (pendientes[p]) return pendientes[p];
+  if (!window.fetch) return Promise.resolve(null);
+  pendientes[p] = buscarPic('bestsearch', p)
+    .then(function (id) { return id != null ? id : buscarPic('search', p); })
+    .then(function (id) { if (id != null) { cachePic[p] = id; guardar('caa-pictos', cachePic); } return id; })
+    .catch(function () { return null; });
+  return pendientes[p];
+}
+function pic(clave, emoji, tam) {
+  return '<span class="pic ' + (tam || '') + '" data-k="' + esc(clave) + '" aria-hidden="true">' + emoji + '</span>';
+}
+function hidratar(cont) {
+  if (op.img !== 'picto') return;
+  var els = (cont || document).querySelectorAll('.pic[data-k]');
+  Array.prototype.forEach.call(els, function (el) {
+    if (el.dataset.hecho) return; el.dataset.hecho = '1';
+    pictoId(el.dataset.k).then(function (id) {
+      if (id == null) return;
+      var img = new Image();
+      img.onload = function () { el.innerHTML = ''; el.appendChild(img); };
+      img.alt = ''; img.src = 'https://static.arasaac.org/pictograms/' + id + '/' + id + '_300.png';
+    });
+  });
+}
+function picEmo(x, tam) { return pic(minus(x.n), x.e, tam); }
+
+/* ════════ NAVEGACIÓN ════════ */
+function antesalaOk() { playerName = document.getElementById('ante-nombre').value.trim(); cerrarAntesala(); }
+function antesalaSinNombre() { playerName = ''; cerrarAntesala(); }
+function cerrarAntesala() {
+  document.getElementById('antesala').style.display = 'none';
+  if (playerName) document.getElementById('home-sub').textContent = '¡Hola, ' + playerName + '! ¿A qué quieres jugar?';
+  audio();
+}
+function showScreen(id) {
+  if (window.speechSynthesis) speechSynthesis.cancel();
+  Array.prototype.forEach.call(document.querySelectorAll('.screen'), function (s) { s.classList.remove('active'); });
+  document.getElementById(id).classList.add('active'); window.scrollTo(0, 0);
+  hidratar(document.getElementById(id));
+}
+function toggleFont() {
+  fontMode = fontMode === 'lower' ? 'upper' : fontMode === 'upper' ? 'imp' : 'lower';
+  document.documentElement.style.setProperty('--font-game', fontMode === 'lower' ? 'var(--font-min)' : fontMode === 'upper' ? 'var(--font-may)' : 'var(--font-imp)');
+  document.body.classList.toggle('mayus', fontMode === 'upper');
+  document.getElementById('fontLabel').textContent = fontMode === 'lower' ? 'abc — minúsculas' : fontMode === 'upper' ? 'ABC — Mayúsculas' : 'Aa — Letra de imprenta';
+  guardar('emociones-letra', fontMode);
+}
+(function () { var f = leer('emociones-letra'); if (f && f !== 'lower') { fontMode = f === 'upper' ? 'lower' : 'upper'; toggleFont(); } })();
+function pintarSeg(id, campo) {
+  var s = document.getElementById(id);
+  Array.prototype.forEach.call(s.querySelectorAll('button'), function (b) { b.classList.toggle('on', b.getAttribute('data-v') === op[campo]); });
+  s.onclick = function (e) {
+    var b = e.target.closest ? e.target.closest('button') : e.target; if (!b || !b.getAttribute('data-v')) return;
+    op[campo] = b.getAttribute('data-v'); guardar('emociones-op', op); pintarSeg(id, campo);
+    if (campo === 'img') location.reload();
+  };
+}
+pintarSeg('op-set', 'set'); pintarSeg('op-img', 'img'); pintarSeg('op-voz', 'voz');
+function rejilla(cont, lista, alPulsar) {
+  cont.innerHTML = lista.map(function (x) {
+    return '<button class="tile" style="--emo:' + x.c + '" data-id="' + x.id + '">' + picEmo(x) + '<span class="nom tx">' + x.n + '</span></button>';
+  }).join('');
+  cont.onclick = function (e) { var b = e.target.closest ? e.target.closest('.tile') : null; if (b) { clic(); alPulsar(POR_ID[b.getAttribute('data-id')]); } };
+  hidratar(cont);
+}
+
+/* ════════ MODO 1 · PREGUNTAS ════════ */
+var emoP = null, idxP = 0;
+function irPreguntas() {
+  rejilla(document.getElementById('p-rejilla'), conjunto(), abrirEmocion);
+  showScreen('p-lista');
+}
+function abrirEmocion(x, idx) {
+  emoP = x; idxP = idx || 0;
+  var f = document.getElementById('p-ficha');
+  f.style.setProperty('--emo', x.c);
+  f.innerHTML = picEmo(x, 'xl') +
+    '<div class="nombre tx">' + x.n + '</div>' +
+    '<div class="fila-btns"><button class="h-btn" onclick="leerNombre()">🔊 ' + x.n + '</button><button class="h-btn" onclick="verDef()">💡 ¿Qué es?</button></div>' +
+    '<div class="def tx frase" id="p-def" hidden>' + x.d + '</div>' +
+    '<div class="libro">📖 Busca «' + x.n + '» en tu Emocionario</div>';
+  pintarPregunta();
+  showScreen('p-emo');
+  hablarSiAuto(x.n + '. ' + x.p[idxP]);
+}
+function leerNombre() { hablar(emoP.n); }
+function verDef() { var d = document.getElementById('p-def'); d.hidden = false; hablar(emoP.d); }
+function pintarPregunta() {
+  document.getElementById('p-num').textContent = 'PREGUNTA ' + (idxP + 1) + ' DE ' + emoP.p.length;
+  document.getElementById('p-txt').textContent = emoP.p[idxP];
+  document.getElementById('p-preg').style.borderTop = '6px solid ' + emoP.c;
+  document.getElementById('p-sig').textContent = idxP === emoP.p.length - 1 ? '✓ Terminar' : 'Siguiente ▶';
+}
+function leerPregunta() { hablar(emoP.p[idxP]); }
+function moverPregunta(d) {
+  if (d > 0 && idxP === emoP.p.length - 1) { bien(); confeti(emoP.a ? emoP.e : '⭐'); setTimeout(function () { showScreen('p-lista'); }, 900); return; }
+  idxP = Math.max(0, Math.min(emoP.p.length - 1, idxP + d));
+  pintarPregunta(); hablarSiAuto(emoP.p[idxP]);
+}
+function preguntaSorpresa() { var x = azar(conjunto()); abrirEmocion(x, Math.floor(Math.random() * x.p.length)); }
+
+/* ════════ MODO 2 · RULETA ════════ */
+var sectores = [], rot = 0, girando = false;
+function irRuleta() {
+  document.getElementById('reto').hidden = true;
+  nuevaRuleta();
+  showScreen('ruleta-scr');
+}
+function nuevaRuleta() {
+  var lista = conjunto();
+  sectores = mezclar(lista).slice(0, Math.min(8, lista.length));
+  var n = sectores.length, R = 150, cx = 150, cy = 150, svg = '<svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">';
+  sectores.forEach(function (x, i) {
+    var a0 = (i / n) * 2 * Math.PI - Math.PI / 2, a1 = ((i + 1) / n) * 2 * Math.PI - Math.PI / 2;
+    var x0 = cx + R * Math.cos(a0), y0 = cy + R * Math.sin(a0), x1 = cx + R * Math.cos(a1), y1 = cy + R * Math.sin(a1);
+    svg += '<path d="M' + cx + ',' + cy + ' L' + x0.toFixed(2) + ',' + y0.toFixed(2) + ' A' + R + ',' + R + ' 0 0,1 ' + x1.toFixed(2) + ',' + y1.toFixed(2) + ' Z" fill="' + x.c + '" stroke="white" stroke-width="3"/>';
+    var am = (a0 + a1) / 2, tx = cx + R * .66 * Math.cos(am), ty = cy + R * .66 * Math.sin(am);
+    var gr = (am * 180 / Math.PI) + 90;
+    svg += '<text x="' + tx.toFixed(1) + '" y="' + ty.toFixed(1) + '" font-size="34" text-anchor="middle" dominant-baseline="central" transform="rotate(' + gr.toFixed(1) + ' ' + tx.toFixed(1) + ' ' + ty.toFixed(1) + ')">' + x.e + '</text>';
+  });
+  svg += '</svg>';
+  var r = document.getElementById('ruleta');
+  r.style.transition = 'none'; rot = 0; r.style.transform = 'rotate(0deg)';
+  r.innerHTML = svg;
+  void r.offsetWidth; r.style.transition = '';
+}
+function girar() {
+  if (girando) return;
+  if (!document.getElementById('reto').hidden) { document.getElementById('reto').hidden = true; nuevaRuleta(); }
+  girando = true; audio();
+  var n = sectores.length, i = Math.floor(Math.random() * n);
+  var centro = (i + .5) * 360 / n, jitter = (Math.random() - .5) * (360 / n) * .6;
+  var objetivo = 360 - centro + jitter;
+  rot = rot - (rot % 360) + 360 * 5 + objetivo;
+  document.getElementById('ruleta').style.transform = 'rotate(' + rot + 'deg)';
+  for (var k = 0; k < 26; k++) (function (k) { setTimeout(function () { tono(900, 0, .025, 'square', .04); }, 4000 * Math.pow(k / 26, 2.2)); })(k);
+  setTimeout(function () { girando = false; mostrarReto(sectores[i]); }, 4300);
+}
+function mostrarReto(x, mismo) {
+  var lista = RETOS.concat([x.a ? RETO_AGRADABLE : RETO_DESAGRADABLE]);
+  var r = azar(lista), txt;
+  if (r.t === 'PREGUNTA') { txt = azar(x.p); r = {i:'❓', t:txt}; } else txt = r.t.replace('{e}', minus(x.n));
+  var el = document.getElementById('reto');
+  el.style.setProperty('--emo', x.c);
+  el.innerHTML = picEmo(x, 'md') + '<div class="nombre tx">' + x.n + '</div>' +
+    '<div class="txt tx frase">' + r.i + ' ' + esc(txt) + '</div>' +
+    '<div class="fila-btns"><button class="h-btn" onclick="hablar(\'' + x.n + '. ' + txt.replace(/'/g, '') + '\')">🔊 Escuchar</button>' +
+    '<button class="h-btn" onclick="mostrarReto(POR_ID[\'' + x.id + '\'])">🔁 Otro reto</button>' +
+    '<button class="btn-grande" onclick="girar()">🎡 Girar otra vez</button></div>';
+  el.hidden = false; hidratar(el); bien();
+  setTimeout(function () { el.scrollIntoView && el.scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 100);
+  hablarSiAuto(x.n + '. ' + txt);
+}
+
+/* ════════ MODO 3 · MI DIARIO ════════ */
+var dEmo = null, dInt = 2, dMot = [];
+function irDiario() {
+  document.getElementById('d-preg1').textContent = playerName ? playerName + ', ¿cómo te sientes hoy?' : '¿Cómo te sientes hoy?';
+  rejilla(document.getElementById('d-rejilla'), conjunto(), function (x) { dEmo = x; dInt = 2; dMot = []; diarioPaso(2); });
+  diarioPaso(1);
+  showScreen('diario');
+  hablarSiAuto(document.getElementById('d-preg1').textContent);
+}
+function diarioPaso(n) {
+  [1, 2, 3].forEach(function (k) { document.getElementById('d-paso' + k).hidden = k !== n; });
+  if (n === 2) {
+    var p = document.getElementById('d-paso2'); p.style.setProperty('--emo', dEmo.c);
+    document.getElementById('d-elegida').innerHTML = '<div style="text-align:center">' + picEmo(dEmo, 'xl') + '<div class="pregunta-diario tx" style="margin:0">' + dEmo.n + '</div></div>';
+    document.getElementById('d-nota').value = '';
+    pintarIntens(); pintarMotivos(); hidratar(p);
+    hablarSiAuto(dEmo.n + '. ¿Cuánto?');
+  }
+  window.scrollTo(0, 0);
+}
+function pintarIntens() {
+  var c = document.getElementById('d-intens');
+  c.innerHTML = INTENS.map(function (it) {
+    return '<button class="' + (it.v === dInt ? 'on' : '') + '" data-v="' + it.v + '"><span class="bola" style="width:' + it.s + 'px;height:' + it.s + 'px"></span><span class="tx">' + it.t + '</span></button>';
+  }).join('');
+  c.onclick = function (e) { var b = e.target.closest ? e.target.closest('button') : null; if (!b) return; dInt = +b.getAttribute('data-v'); clic(); pintarIntens(); hablar(INTENS[dInt - 1].t); };
+}
+function pintarMotivos() {
+  var c = document.getElementById('d-motivos');
+  c.innerHTML = MOTIVOS.map(function (m) {
+    return '<button class="chip' + (dMot.indexOf(m.k) >= 0 ? ' on' : '') + '" data-k="' + m.k + '">' + pic(m.k, m.e, 'sm') + '<span class="tx">' + m.t + '</span></button>';
+  }).join('');
+  c.onclick = function (e) {
+    var b = e.target.closest ? e.target.closest('.chip') : null; if (!b) return;
+    var k = b.getAttribute('data-k'), i = dMot.indexOf(k);
+    if (i >= 0) dMot.splice(i, 1); else { dMot.push(k); hablar(MOTIVOS.filter(function (m) { return m.k === k; })[0].t); }
+    clic(); pintarMotivos();
+  };
+  hidratar(c);
+}
+function entradas() { return leer('emociones-diario') || []; }
+function guardarDiario() {
+  var lista = entradas();
+  lista.push({ f: new Date().toISOString(), n: playerName || '', e: dEmo.id, i: dInt, m: dMot.slice(), t: document.getElementById('d-nota').value.trim() });
+  guardar('emociones-diario', lista);
+  var msg = '¡Guardado! Hoy has sentido ' + minus(dEmo.n) + '.';
+  document.getElementById('d-hecho').textContent = msg;
+  var cons = document.getElementById('d-consejo');
+  if (dEmo.a) { cons.textContent = '¡Qué bien! ¿Con quién te gustaría compartirlo?'; confeti(dEmo.e); }
+  else cons.textContent = 'Todas las emociones son importantes. Una idea: ' + azar(CONSEJOS);
+  diarioPaso(3); bien();
+  hablarSiAuto(msg + ' ' + cons.textContent);
+}
+function misEntradas() { return entradas().filter(function (x) { return (x.n || '') === (playerName || ''); }); }
+function verHistorial() {
+  var lista = misEntradas().slice().reverse();
+  document.getElementById('h-tit').textContent = playerName ? 'Diario de ' + playerName : 'Mi diario';
+  var pt = document.getElementById('h-print-tit'); pt.textContent = 'Diario de emociones' + (playerName ? ' de ' + playerName : '');
+  var res = document.getElementById('h-resumen'), cont = document.getElementById('h-lista');
+  if (!lista.length) {
+    res.hidden = true;
+    cont.innerHTML = '<div class="vacio">Todavía no hay nada en tu diario.<br>Vuelve y cuenta cómo te sientes. 📔</div>';
+    showScreen('diario-hist'); return;
+  }
+  // Resumen de los últimos 7 días: las emociones más frecuentes
+  var hace7 = Date.now() - 7 * 864e5, cuenta = {};
+  lista.forEach(function (x) { if (new Date(x.f).getTime() >= hace7) cuenta[x.e] = (cuenta[x.e] || 0) + 1; });
+  var top = Object.keys(cuenta).sort(function (a, b) { return cuenta[b] - cuenta[a]; }).slice(0, 5);
+  res.hidden = !top.length;
+  res.innerHTML = '<div style="width:100%;text-align:center;font-weight:900;color:var(--col-muted);font-size:.85rem;margin-bottom:.3rem">ESTA SEMANA</div>' +
+    top.map(function (id) { var x = POR_ID[id]; return '<div class="r">' + picEmo(x, 'sm') + '<span class="tx">' + x.n + '</span><b>' + cuenta[id] + (cuenta[id] === 1 ? ' vez' : ' veces') + '</b></div>'; }).join('');
+  // Por días
+  var dias = [], porDia = {};
+  lista.forEach(function (x) { var d = x.f.slice(0, 10); if (!porDia[d]) { porDia[d] = []; dias.push(d); } porDia[d].push(x); });
+  cont.innerHTML = dias.map(function (d) {
+    var fecha = new Date(d + 'T12:00:00').toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long' });
+    fecha = fecha.charAt(0).toUpperCase() + fecha.slice(1);
+    return '<div class="hist-dia"><h3>' + fecha + '</h3>' + porDia[d].map(function (x) {
+      var emo = POR_ID[x.e]; if (!emo) return '';
+      var hora = new Date(x.f).toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit' });
+      var mot = (x.m || []).map(function (k) { var m = MOTIVOS.filter(function (mm) { return mm.k === k; })[0]; return m ? m.e + ' ' + m.t : ''; }).join(' · ');
+      return '<div class="hist-item">' + picEmo(emo, 'sm') + '<div class="info"><b class="tx">' + emo.n + '</b> <span style="color:' + emo.c + ';font-size:1.1rem">' + '●●●'.slice(0, x.i) + '</span>' +
+        '<small>' + hora + ' · ' + INTENS[x.i - 1].t + (mot ? ' · ' + mot : '') + '</small>' + (x.t ? '<small>✏️ ' + esc(x.t) + '</small>' : '') + '</div></div>';
+    }).join('') + '</div>';
+  }).join('');
+  showScreen('diario-hist');
+}
+function borrarDiario() {
+  if (!confirmarBorrado) return;
+  var resto = entradas().filter(function (x) { return (x.n || '') !== (playerName || ''); });
+  guardar('emociones-diario', resto); verHistorial();
+}
+var confirmarBorrado = false;
+
+/* ════════ MODO 4 · ¿CUÁL ES CUÁL? ════════ */
+var nivelCual = 1, rondas = [], rondaC = 0, ptsC = 0, actualC = null, fallosC = 0, TOTAL_C = 10;
+function irCual() { showScreen('c-niveles'); }
+function empezarCual(nv) {
+  nivelCual = nv; ptsC = 0; rondaC = 0;
+  var base = nv === 1 ? PRIMERAS.map(function (id) { return POR_ID[id]; }) : EMOCIONES;
+  var todas = [];
+  base.forEach(function (x) { x.s.forEach(function (s) { todas.push({ emo: x, s: s }); }); });
+  rondas = mezclar(todas).slice(0, TOTAL_C);
+  document.getElementById('c-total').textContent = rondas.length;
+  document.getElementById('c-pts').textContent = 0;
+  showScreen('c-juego');
+  pintarRonda();
+}
+function opcionesPara(x) {
+  var ops = [x];
+  if (nivelCual === 1) {
+    mezclar(PRIMERAS.filter(function (id) { return id !== x.id; })).slice(0, 2).forEach(function (id) { ops.push(POR_ID[id]); });
+  } else {
+    x.par.forEach(function (id) { ops.push(POR_ID[id]); });
+    if (nivelCual === 3) {
+      var resto = EMOCIONES.filter(function (e) { return ops.indexOf(e) < 0; });
+      ops.push(azar(resto));
+    }
+  }
+  return mezclar(ops);
+}
+function pintarRonda() {
+  actualC = rondas[rondaC]; fallosC = 0;
+  document.getElementById('c-ronda').textContent = rondaC + 1;
+  document.getElementById('c-prog').style.width = (rondaC / rondas.length * 100) + '%';
+  var nombre = playerName ? playerName + ', ¿qué' : '¿Qué';
+  document.getElementById('c-sit').textContent = actualC.s;
+  document.getElementById('c-preg').textContent = nombre + ' emoción es?';
+  document.getElementById('c-exp').hidden = true;
+  document.getElementById('c-sig').hidden = true;
+  var c = document.getElementById('c-opc');
+  c.innerHTML = opcionesPara(actualC.emo).map(function (x) {
+    return '<button class="opc" style="--emo:' + x.c + '" data-id="' + x.id + '">' + picEmo(x, 'md') + '<span class="nom tx">' + x.n + '</span></button>';
+  }).join('');
+  c.onclick = elegirCual;
+  hidratar(c);
+  hablarSiAuto(actualC.s + ' ' + document.getElementById('c-preg').textContent);
+}
+function leerSituacion() { hablar(actualC.s); }
+function elegirCual(e) {
+  var b = e.target.closest ? e.target.closest('.opc') : null;
+  if (!b || b.classList.contains('mal') || !document.getElementById('c-sig').hidden) return;
+  var x = POR_ID[b.getAttribute('data-id')], ok = actualC.emo, exp = document.getElementById('c-exp');
+  if (x === ok) {
+    b.classList.add('ok');
+    if (fallosC === 0) { ptsC++; document.getElementById('c-pts').textContent = ptsC; }
+    bien(); confeti(ok.a ? ok.e : '⭐');
+    exp.className = 'explica bien tx frase';
+    exp.textContent = '¡Sí! Es ' + minus(ok.n) + '. ' + ok.d;
+    exp.hidden = false;
+    document.getElementById('c-sig').hidden = false;
+    hablar('¡Sí! Es ' + minus(ok.n) + '. ' + ok.d);
+  } else {
+    fallosC++; flojo(); b.classList.add('mal');
+    exp.className = 'explica casi tx frase';
+    exp.textContent = 'Casi. ' + x.n + ': ' + minus(x.d.charAt(0)) + x.d.slice(1) + ' Vuelve a escuchar y prueba otra vez.';
+    exp.hidden = false;
+    hablar('Casi. ' + x.n + ' es otra cosa: ' + x.d + ' Prueba otra vez.');
+  }
+}
+function siguienteCual() {
+  rondaC++;
+  if (rondaC >= rondas.length) { finCual(); return; }
+  pintarRonda(); window.scrollTo(0, 0);
+}
+function finCual() {
+  document.getElementById('c-prog').style.width = '100%';
+  var r = ptsC / rondas.length, est = r >= .8 ? '⭐⭐⭐' : r >= .5 ? '⭐⭐' : '⭐';
+  document.getElementById('fin-estrellas').textContent = est;
+  document.getElementById('fin-titulo').textContent = (r >= .8 ? '¡Fantástico' : r >= .5 ? '¡Muy bien' : '¡Buen trabajo') + (playerName ? ', ' + playerName : '') + '!';
+  document.getElementById('fin-texto').textContent = 'Has acertado ' + ptsC + ' de ' + rondas.length + ' a la primera.';
+  showScreen('final'); bien(); confeti('⭐');
+}
+
+/* ════════ CONFETI ════════ */
+function confeti(e) {
+  for (var i = 0; i < 14; i++) {
+    var s = document.createElement('span'); s.className = 'confeti'; s.textContent = e;
+    s.style.left = (Math.random() * 100) + 'vw'; s.style.animationDelay = (Math.random() * .6) + 's';
+    document.body.appendChild(s);
+    (function (s) { setTimeout(function () { s.parentNode && s.parentNode.removeChild(s); }, 3000); })(s);
+  }
+}
+
+/* ════════ CONTROL PARENTAL ════════ */
+var parentalA, parentalB, parentalAction;
+function requestParental(action) {
+  if (action === 'fullscreen' && !document.fullscreenElement) { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen().catch(function () {}); return; }
+  parentalAction = action;
+  parentalA = Math.floor(Math.random() * 9) + 1; parentalB = Math.floor(Math.random() * 9) + 1;
+  document.getElementById('parentalSum').textContent = parentalA + ' + ' + parentalB + ' = ?';
+  document.getElementById('parentalInput').value = ''; document.getElementById('parentalErr').textContent = '';
+  document.getElementById('parentalOverlay').classList.add('show');
+  setTimeout(function () { document.getElementById('parentalInput').focus(); }, 100);
+}
+function checkParental() {
+  var val = parseInt(document.getElementById('parentalInput').value, 10);
+  if (val === parentalA + parentalB) {
+    closeParental();
+    if (parentalAction === 'home') showScreen('home');
+    else if (parentalAction === 'cual') showScreen('c-niveles');
+    else if (parentalAction === 'fullscreen') { document.exitFullscreen && document.exitFullscreen(); }
+    else if (parentalAction === 'imprimir') { document.getElementById('h-print-tit').style.display = 'block'; window.print(); document.getElementById('h-print-tit').style.display = 'none'; }
+    else if (parentalAction === 'borrar') { confirmarBorrado = window.confirm('¿Borrar todo el diario' + (playerName ? ' de ' + playerName : '') + '? No se puede deshacer.'); borrarDiario(); confirmarBorrado = false; }
+  } else {
+    document.getElementById('parentalErr').textContent = '❌ Incorrecto, inténtalo de nuevo';
+    document.getElementById('parentalInput').value = ''; document.getElementById('parentalInput').focus();
+  }
+}
+function closeParental() { document.getElementById('parentalOverlay').classList.remove('show'); }
+</script>
+</body>
+</html>

@@ -544,6 +544,7 @@ body.caa-contraste .caa-letra, body.caa-contraste .caa-barra .btn-icono { backgr
   <div class="tablero-com" id="tablero"></div>
 </section>
 
+<script src="pictos_fijos.js"></script>
 <script>
 /* ═══════════════════════════════════════════════════════════════
    CAA · Funciones comunes · Manos con Mucho que Contar
@@ -624,6 +625,8 @@ body.caa-contraste .caa-letra, body.caa-contraste .caa-barra .btn-icono { backgr
   function pictoId(p) {
     p = String(p).toLowerCase().trim();
     if (elegidos[p] != null) return Promise.resolve(elegidos[p]);
+    var fijos = window.CAA_PICTOS_FIJOS || {};
+    if (fijos[p] != null) return Promise.resolve(fijos[p]);
     if (cache[p] != null) return Promise.resolve(cache[p]);
     if (pendientes[p]) return pendientes[p];
     pendientes[p] = buscar('bestsearch', p)
@@ -758,6 +761,20 @@ body.caa-contraste .caa-letra, body.caa-contraste .caa-barra .btn-icono { backgr
         g.appendChild(b);
       });
     }).catch(function () { g.innerHTML = '<p class="caa-sel-msg">No se ha podido conectar con ARASAAC. Comprueba la conexión a internet.</p>'; });
+  }
+  /* Lista de pictogramas elegidos en este dispositivo, para pasarla a pictos_fijos.js */
+  function copiarElegidos(caja) {
+    var claves = Object.keys(elegidos).sort();
+    if (!claves.length) { caja.innerHTML = '<p class="ayuda" style="color:#C4372B">Todavía no has elegido ningún pictograma en este dispositivo.</p>'; return; }
+    var texto = claves.map(function (k) { return '  ' + JSON.stringify(k) + ': ' + elegidos[k] + ','; }).join('\n');
+    caja.innerHTML = '<p class="ayuda" style="color:#1F7A4A;font-weight:700"></p>' +
+      '<textarea readonly rows="5" style="width:100%;font:13px monospace;border-radius:10px;border:1.5px solid rgba(26,58,56,.2);padding:8px"></textarea>';
+    var msg = caja.querySelector('p'), ta = caja.querySelector('textarea');
+    ta.value = texto;
+    var n = claves.length + (claves.length === 1 ? ' pictograma' : ' pictogramas');
+    function ok() { msg.textContent = '✔ Copiados ' + n + '. Pégalos en un mensaje y envíalos.'; }
+    function aMano() { ta.focus(); ta.select(); var hecho = false; try { hecho = document.execCommand('copy'); } catch (e) {} msg.textContent = hecho ? '✔ Copiados ' + n + '. Pégalos en un mensaje y envíalos.' : n + ': selecciona el texto y cópialo.'; }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texto).then(ok, aMano); else aMano();
   }
   function elegir(clave, id) {
     if (id == null) delete elegidos[clave]; else elegidos[clave] = id;
@@ -1061,7 +1078,10 @@ body.caa-contraste .caa-letra, body.caa-contraste .caa-barra .btn-icono { backgr
         '<p class="pin-msg" id="caa-pin-msg"></p></div>' +
       '<div class="ajuste"><span class="lbl">Pictogramas</span>' +
         '<button class="btn btn-s" data-elegir style="width:100%">✏️ Elegir otros pictogramas</button>' +
-        '<p class="ayuda">Toca cualquier pictograma para ver todas las opciones de ARASAAC y quedarte con la que más os guste. Se recuerda en todos los juegos de este dispositivo.</p></div>' +
+        '<p class="ayuda">Toca cualquier pictograma para ver todas las opciones de ARASAAC y quedarte con la que más os guste. Se recuerda en todos los juegos de este dispositivo.</p>' +
+        '<button class="btn btn-s" type="button" data-copiar-pictos style="width:100%;margin-top:.6rem">📋 Copiar mis pictogramas elegidos</button>' +
+        '<p class="ayuda">Para que los cambios valgan para todo el mundo: copia la lista y envíasela a Manos con Mucho que Contar.</p>' +
+        '<div id="caa-pictos-copia"></div></div>' +
       '<div id="caa-aj-extra"></div>' +
       '<button class="btn btn-p" style="width:100%;margin-top:.5rem" data-cerrar>Listo</button>' +
       '</div>';
@@ -1087,6 +1107,7 @@ body.caa-contraste .caa-letra, body.caa-contraste .caa-barra .btn-icono { backgr
       if (b) { cambiar(b.parentNode.dataset.k, b.dataset.v); pintar(); }
       if (e.target === m || e.target.closest('.cerrar') || e.target.closest('[data-cerrar]')) cerrar();
       if (e.target.closest('[data-elegir]')) { cerrar(); activarElegir(true); }
+      if (e.target.closest('[data-copiar-pictos]')) copiarElegidos(m.querySelector('#caa-pictos-copia'));
       if (e.target.closest('[data-probar]')) hablar('Hola. Quiero más, otra vez', true);
       if (e.target.closest('[data-pin-guardar]')) {
         var nv = m.querySelector('#caa-pin-nuevo'), msg = m.querySelector('#caa-pin-msg');

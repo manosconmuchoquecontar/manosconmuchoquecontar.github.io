@@ -1,0 +1,2018 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>El cuentacuentos · CAA · Manos con Mucho que Contar</title>
+<meta name="description" content="Cuentos populares que se escuchan solos, con pictogramas, resaltado de cada palabra, turno del niño y tablero para comentar.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>📖</text></svg>">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&family=Playwrite+DE+Grund&family=Playwrite+HR+Lijeva&display=swap">
+<style>
+/* ── Estilos comunes CAA ── */
+/* ═══════════════════════════════════════════════
+   CAA · Estilos comunes · Manos con Mucho que Contar
+   ═══════════════════════════════════════════════ */
+
+:root {
+  --bg: #F5FAFA; --bg2: #E8F4F2; --ink: #1A3A38; --ink2: #4A706D; --ink3: #6E8F8C;
+  --teal: #2A9D8F; --teal-d: #1F5249; --border: rgba(26,58,56,0.12); --radius: 20px;
+  --foco: #FFB800;
+  /* Clave de colores (Fitzgerald modificada) */
+  --k-persona: #FFF3B0; --k-accion: #C9F2C7; --k-cosa: #FFD8B0;
+  --k-describe: #C7E3FF; --k-social: #FFD1E8; --k-no: #FFC2C2; --k-pregunta: #E3D4FF; --k-lugar: #E8E2D0;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+html, body { min-height: 100%; }
+body {
+  font-family: 'Nunito', sans-serif; background: var(--bg); color: var(--ink);
+  -webkit-tap-highlight-color: transparent;
+}
+h1, h2, h3, .fredoka { font-family: 'Fredoka', 'Nunito', sans-serif; font-weight: 600; }
+button { font-family: inherit; cursor: pointer; color: inherit; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px solid var(--foco); outline-offset: 3px; }
+
+/* ── Barra superior ── */
+.caa-barra {
+  position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: .8rem;
+  padding: .6rem 1rem; background: rgba(245,250,250,.96); backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+.caa-barra .volver {
+  display: flex; align-items: center; gap: 6px; text-decoration: none; color: var(--ink2);
+  font-weight: 700; font-size: 14px; padding: 8px 12px; border-radius: 100px; background: white; border: 1px solid var(--border);
+}
+.caa-barra h1 { font-size: 1.15rem; flex: 1; text-align: center; color: var(--teal-d); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.caa-barra .btn-ajustes {
+  width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--border); background: white;
+  font-size: 20px; display: flex; align-items: center; justify-content: center;
+}
+
+/* ── Marca de agua ── */
+.caa-marca {
+  position: fixed; bottom: 10px; left: 10px; z-index: 8500; pointer-events: none;
+  background: #2A9D8F; color: #fff; font-family: 'Nunito', sans-serif; font-size: 12px; font-weight: 800;
+  padding: 5px 12px; border-radius: 100px; box-shadow: 0 2px 8px rgba(0,0,0,.15); opacity: .95;
+}
+body.caa-contraste .caa-marca { background: #FFE14D; color: #000; }
+
+/* ── Botones genéricos ── */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  padding: 12px 22px; border-radius: 100px; border: 1.5px solid var(--border); background: white;
+  font-weight: 700; font-size: 15px; transition: transform .15s, background .2s;
+}
+.btn:active { transform: scale(.96); }
+.btn-p { background: var(--teal); color: white; border-color: var(--teal); }
+.btn-p:hover { background: #21867A; }
+.btn-s { background: var(--bg2); color: var(--teal-d); border-color: transparent; }
+
+/* ── Celda de pictograma ── */
+.picto {
+  position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 4px; padding: 8px; background: white; border: 2.5px solid var(--border); border-radius: 16px;
+  font-weight: 800; font-size: clamp(12px, 1.6vw, 16px); line-height: 1.1; text-align: center;
+  user-select: none; transition: transform .12s, box-shadow .2s; min-width: 0;
+}
+.picto:active { transform: scale(.95); }
+.picto .img { width: 100%; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
+.picto .img img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.picto .img .emoji { font-size: clamp(28px, 5vw, 56px); line-height: 1; }
+.picto .txt { width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.picto.persona { background: var(--k-persona); } .picto.accion { background: var(--k-accion); }
+.picto.cosa { background: var(--k-cosa); } .picto.describe { background: var(--k-describe); }
+.picto.social { background: var(--k-social); } .picto.no { background: var(--k-no); }
+.picto.pregunta { background: var(--k-pregunta); } .picto.lugar { background: var(--k-lugar); }
+.picto.vacio { visibility: hidden; }
+
+/* ── Barrido (pulsador) ── */
+.caa-foco {
+  outline: 6px solid var(--foco) !important; outline-offset: 3px;
+  box-shadow: 0 0 0 12px rgba(255,184,0,.28) !important; position: relative; z-index: 5;
+}
+.caa-foco-fila { outline: 5px dashed var(--foco) !important; outline-offset: 4px; border-radius: 16px; }
+body.caa-barrido-activo { cursor: pointer; }
+
+/* ── Alto contraste ── */
+body.caa-contraste { --bg: #000; --bg2: #111; --ink: #fff; --ink2: #eee; --ink3: #ccc; --border: #fff; background: #000; }
+body.caa-contraste .caa-barra, body.caa-contraste .btn, body.caa-contraste .caa-barra .volver,
+body.caa-contraste .caa-barra .btn-ajustes { background: #000; color: #fff; border-color: #fff; }
+body.caa-contraste .picto { border-color: #fff; border-width: 3px; color: #000; }
+body.caa-contraste .caa-barra h1 { color: #FFE14D; }
+
+/* ── Panel de ajustes ── */
+.caa-modal { position: fixed; inset: 0; z-index: 9000; display: none; align-items: center; justify-content: center; background: rgba(26,58,56,.55); backdrop-filter: blur(4px); padding: 1rem; }
+.caa-modal.abierto { display: flex; }
+.caa-modal .caja { background: white; color: #1A3A38; border-radius: 24px; padding: 1.8rem; width: 100%; max-width: 520px; max-height: 90vh; overflow: auto; position: relative; }
+.caa-modal h2 { margin-bottom: 1.2rem; color: var(--teal-d); }
+.caa-modal .cerrar { position: absolute; top: 1rem; right: 1rem; width: 36px; height: 36px; border-radius: 50%; border: none; background: #E8F4F2; font-size: 16px; }
+.ajuste { margin-bottom: 1.3rem; }
+.ajuste > label, .ajuste > .lbl { display: block; font-weight: 800; margin-bottom: .5rem; font-size: 14px; }
+.ajuste .ayuda { font-size: 13px; color: #4A706D; margin-top: .4rem; line-height: 1.5; }
+.seg { display: flex; flex-wrap: wrap; gap: 6px; }
+.seg button { padding: 9px 14px; border-radius: 100px; border: 1.5px solid rgba(26,58,56,.15); background: white; font-weight: 700; font-size: 13px; color: #1A3A38; }
+.seg button[aria-pressed="true"] { background: #2A9D8F; color: white; border-color: #2A9D8F; }
+.ajuste input[type=range] { width: 100%; accent-color: #2A9D8F; }
+.ajuste .fila-check { display: flex; align-items: center; gap: 10px; font-weight: 600; font-size: 14px; margin-bottom: .4rem; }
+.ajuste .fila-check input { width: 20px; height: 20px; accent-color: #2A9D8F; }
+
+
+/* ── Elegir pictograma ── */
+.caa-sel-busca { display: flex; gap: .5rem; margin-bottom: 1rem; }
+.caa-sel-busca input { flex: 1; padding: 10px 14px; border-radius: 100px; border: 1.5px solid rgba(26,58,56,.15); font: inherit; }
+.caa-sel-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: .5rem; max-height: 52vh; overflow: auto; padding: 4px; }
+.caa-sel-op { aspect-ratio: 1; background: white; border: 2.5px solid rgba(26,58,56,.12); border-radius: 14px; padding: 6px; display: flex; align-items: center; justify-content: center; }
+.caa-sel-op img { max-width: 100%; max-height: 100%; }
+.caa-sel-op:hover { border-color: #2A9D8F; }
+.caa-sel-op.actual { border-color: #2A9D8F; border-width: 4px; background: #E3F6F3; }
+.caa-sel-msg { grid-column: 1 / -1; color: #4A706D; text-align: center; padding: 1.5rem; }
+.caa-sel-pie { display: flex; gap: .5rem; justify-content: space-between; margin-top: 1rem; flex-wrap: wrap; }
+.caa-aviso-elegir { position: fixed; top: 72px; left: 50%; transform: translateX(-50%); z-index: 8600; background: #FFF1C2; border: 2px solid #E9A400; color: #3E3008; border-radius: 100px; padding: 8px 8px 8px 18px; font-weight: 800; font-size: 14px; display: flex; align-items: center; gap: .8rem; box-shadow: 0 8px 24px rgba(0,0,0,.15); max-width: 94vw; }
+.caa-aviso-elegir button { border: none; background: #2A9D8F; color: white; border-radius: 100px; padding: 8px 14px; font-weight: 800; }
+body.caa-eligiendo .picto, body.caa-eligiendo [data-picto-key] { outline: 3px dashed #E9A400; outline-offset: -3px; cursor: pointer; }
+
+
+/* ── Letra escolar: MAYÚSCULAS (Playwrite DE Grund) · minúsculas (Playwrite HR Lijeva) ── */
+:root { --font-mayus: 'Playwrite DE Grund', 'Fredoka', cursive; --font-minus: 'Playwrite HR Lijeva', 'Fredoka', cursive; }
+.picto .txt, .letra-nino { font-family: var(--font-mayus); text-transform: uppercase; font-weight: 400; }
+.frase-nino { font-family: var(--font-mayus); text-transform: uppercase; font-weight: 400; }
+body.modo-minus .picto .txt, body.modo-minus .letra-nino { font-family: var(--font-minus); text-transform: lowercase; }
+body.modo-minus .frase-nino { font-family: var(--font-minus); text-transform: none; }
+.picto .txt { font-size: .86em; line-height: 1.45; }
+
+/* ── Barra: selector de letra, pantalla completa ── */
+.caa-barra .grupo-barra { display: flex; gap: .4rem; align-items: center; flex-shrink: 0; }
+.caa-letra { display: flex; background: white; border: 1px solid var(--border); border-radius: 100px; padding: 3px; }
+.caa-letra button { border: none; background: transparent; border-radius: 100px; padding: 3px 11px; font-size: 16px; line-height: 1.5; color: var(--ink2); }
+.caa-letra button[aria-pressed="true"] { background: var(--teal); color: white; }
+.caa-letra .may { font-family: var(--font-mayus); } .caa-letra .min { font-family: var(--font-minus); }
+.caa-barra .btn-icono { width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--border); background: white; display: flex; align-items: center; justify-content: center; color: var(--teal-d); }
+.caa-barra .btn-icono svg { width: 20px; height: 20px; }
+body.caa-contraste .caa-letra, body.caa-contraste .caa-barra .btn-icono { background: #000; color: #fff; border-color: #fff; }
+@media (max-width: 600px) { .caa-barra { gap: .4rem; padding: .5rem .6rem; } .caa-barra .volver span { display: none; } .caa-barra h1 { font-size: .95rem; text-align: left; } }
+@media (max-height: 520px) {
+  .caa-barra { padding: .25rem .7rem; }
+  .caa-barra .btn-ajustes, .caa-barra .btn-icono { width: 34px; height: 34px; font-size: 16px; }
+  .caa-barra .volver { padding: 5px 10px; font-size: 13px; }
+  .caa-barra h1 { font-size: .95rem; }
+  .caa-letra button { font-size: 13px; padding: 1px 9px; }
+  .caa-marca { font-size: 10px; padding: 3px 9px; bottom: 5px; left: 5px; }
+}
+
+/* ── Mirada ── */
+.caa-anillo { position: fixed; width: 92px; height: 92px; transform: translate(-50%, -50%); pointer-events: none; z-index: 9400; display: none; }
+.caa-anillo svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.caa-anillo .fondo { fill: rgba(255,255,255,.55); stroke: rgba(26,58,56,.15); stroke-width: 8; }
+.caa-anillo .carga { fill: none; stroke: #2A9D8F; stroke-width: 9; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 100; }
+.caa-mirando { outline: 5px solid #2A9D8F !important; outline-offset: 2px; }
+.caa-mirada-ok { animation: caa-ok .45s ease-out; }
+@keyframes caa-ok { 0% { box-shadow: 0 0 0 0 rgba(45,190,96,.8); } 100% { box-shadow: 0 0 0 22px rgba(45,190,96,0); } }
+
+/* ── Elegir voz ── */
+.voz-elegir { display: flex; gap: .5rem; margin: .5rem 0 .3rem; }
+.voz-elegir select { flex: 1; min-width: 0; padding: 9px 10px; border-radius: 10px; border: 1.5px solid rgba(26,58,56,.2); font: inherit; font-size: 14px; background: white; color: #1A3A38; }
+.mini-rango { display: block; font-size: 13px; font-weight: 700; margin-top: .45rem; }
+.mini-rango small { font-weight: 600; color: #6E8F8C; }
+.mini-rango input { width: 100%; accent-color: #2A9D8F; }
+
+/* ── Contraseña del adulto ── */
+.caa-pin .caja { max-width: 340px; text-align: center; }
+.caa-pin .ico { font-size: 2.3rem; }
+.caa-pin h2 { margin: .2rem 0 .3rem; }
+.caa-pin .motivo { font-size: 13px; color: #4A706D; }
+.pin-puntos { display: flex; gap: 12px; justify-content: center; margin: 1rem 0; }
+.pin-puntos span { width: 15px; height: 15px; border-radius: 50%; background: #D4F0EC; transition: all .2s; }
+.pin-puntos span.lleno { background: #1F5249; transform: scale(1.15); }
+.pin-teclas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.pin-teclas button { padding: 13px; border: 2px solid #D4F0EC; border-radius: 12px; background: white; font-size: 1.25rem; font-weight: 800; color: #1A3A38; }
+.pin-teclas button:active { transform: scale(.94); }
+.pin-teclas .borrar { color: #C4372B; border-color: #F5C0C0; }
+.pin-error { color: #C4372B; font-weight: 800; font-size: 13px; min-height: 1.3em; margin-top: .6rem; }
+.pin-olvido { font-size: 11.5px; color: #6E8F8C; margin-top: .4rem; line-height: 1.45; }
+.caa-pin.temblor .caja { animation: caa-temblor .35s; }
+@keyframes caa-temblor { 25% { transform: translateX(-8px); } 75% { transform: translateX(8px); } }
+.pin-cambiar { display: flex; gap: .5rem; flex-wrap: wrap; }
+.pin-cambiar input { width: 120px; padding: 9px 12px; border-radius: 10px; border: 1.5px solid rgba(26,58,56,.2); font: inherit; font-size: 18px; letter-spacing: 6px; text-align: center; }
+.pin-msg { font-size: 13px; font-weight: 700; margin-top: .4rem; min-height: 1.2em; }
+@media (max-height: 560px) { .pin-teclas button { padding: 8px; font-size: 1.05rem; } .pin-puntos { margin: .5rem 0; } .caa-pin .ico { display: none; } }
+
+/* ── Bienvenida ── */
+.caa-bienv .caja { max-width: 440px; }
+.caa-bienv .bloque { display: flex; gap: .7rem; background: #E8F4F2; border-radius: 14px; padding: .75rem 1rem; margin-bottom: .55rem; font-size: 14px; line-height: 1.5; color: #1A3A38; }
+.caa-bienv .bloque .i { font-size: 1.35rem; flex-shrink: 0; }
+.caa-bienv .pin-chip { display: inline-block; background: #1F5249; color: white; font-weight: 900; padding: 0 8px; border-radius: 8px; letter-spacing: 2px; }
+
+/* ── Aviso para adultos ── */
+.consejo {
+  background: #FFF8E1; border: 1.5px solid #F2D27A; border-radius: 16px; padding: 1rem 1.2rem;
+  font-size: 14px; line-height: 1.55; color: #5C4A12;
+}
+.consejo b { color: #3E3008; }
+
+/* ── Celebración ── */
+@keyframes caa-pop { 0% { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.12); opacity: 1; } 100% { transform: scale(1); } }
+.pop { animation: caa-pop .45s ease-out both; }
+
+@media print {
+  .caa-barra, .caa-marca, .no-print, .caa-modal { display: none !important; }
+  body { background: white; }
+  .picto { break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+</style>
+<style>
+  body { min-height: 100vh; min-height: 100dvh; }
+  .app { max-width: 1200px; margin: 0 auto; padding: .7rem 1rem 2.8rem; }
+
+  /* ── Biblioteca ── */
+  .bib-cab { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin: .3rem 0 1rem; }
+  .bib-cab h2 { color: var(--teal-d); font-size: 1.5rem; }
+  .bib-cab p { color: var(--ink2); font-weight: 600; }
+  .estante-t { font-family: 'Fredoka', sans-serif; font-weight: 600; color: var(--ink2); font-size: 1.05rem; margin: 1.2rem 0 .6rem; }
+  .libros { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 1rem; }
+  .libro { display: flex; flex-direction: column; text-align: left; background: white; border: 2.5px solid var(--border); border-radius: 22px; overflow: hidden; padding: 0; box-shadow: 0 4px 14px rgba(26,58,56,.06); transition: transform .15s; }
+  .libro:active { transform: scale(.97); }
+  .libro .portada { height: 140px; display: flex; align-items: center; justify-content: center; font-size: 72px; line-height: 1; }
+  .libro .portada img { max-height: 120px; max-width: 90%; object-fit: contain; }
+  .libro .portada img.foto { max-height: 100%; max-width: 100%; width: 100%; height: 100%; object-fit: cover; }
+  .libro .info { padding: .7rem .9rem .9rem; }
+  .libro h3 { font-size: 1.1rem; color: var(--ink); margin-bottom: .2rem; }
+  .libro p { font-size: 13px; color: var(--ink2); line-height: 1.4; }
+  .libro .chip { display: inline-block; margin-top: .4rem; font-size: 11px; font-weight: 800; background: #FFE3F1; color: #8A2357; border-radius: 100px; padding: 2px 9px; }
+  .aviso-mis { grid-column: 1 / -1; background: white; border: 2px dashed var(--border); border-radius: 18px; padding: 1rem 1.2rem; color: var(--ink2); font-weight: 600; line-height: 1.5; }
+  .aviso-mis a { color: var(--teal-d); font-weight: 800; }
+  body.caa-contraste .libro, body.caa-contraste .aviso-mis { background: #000; border-color: #fff; }
+  body.caa-contraste .libro h3 { color: #fff; } body.caa-contraste .libro p { color: #eee; }
+
+  /* ── Lector ── */
+  .lector { display: flex; flex-direction: column; gap: .6rem; min-height: calc(100dvh - 110px); }
+  .pagina { position: relative; flex: 1 1 auto; display: flex; align-items: center; gap: 1.4rem; background: white; border: 2.5px solid var(--border); border-radius: 26px; padding: 1rem 1.4rem; min-height: 0; }
+  .ilustracion { flex: 0 0 auto; width: clamp(120px, 24vw, 260px); height: clamp(110px, 26vh, 240px); display: flex; align-items: center; justify-content: center; font-size: clamp(60px, 12vh, 120px); line-height: 1; border-radius: 20px; background: var(--bg2); }
+  .ilustracion img { max-width: 90%; max-height: 90%; object-fit: contain; }
+  .ilustracion img.foto { width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: cover; border-radius: 20px; }
+  .texto { flex: 1; display: flex; flex-wrap: wrap; align-items: flex-end; gap: .2rem .55rem; font-size: clamp(20px, 3vw, 36px); line-height: 1.6; }
+  .portada-titulo { font-size: clamp(28px, 4.4vw, 52px); }
+  .num-pag { position: absolute; right: 14px; bottom: 8px; font-size: 12px; font-weight: 800; color: var(--ink3); }
+
+  /* Palabra con su pictograma encima */
+  .pw { display: inline-flex; flex-direction: column; align-items: center; border-radius: 12px; padding: 2px 4px; transition: background .15s, transform .15s; }
+  .pw .pp { height: clamp(38px, 8vh, 78px); width: clamp(38px, 8vh, 78px); display: flex; align-items: center; justify-content: center; }
+  .pw .pp img { max-width: 100%; max-height: 100%; object-fit: contain; }
+  .sin-picto .pw .pp { display: none; }
+  .pw.sin .pp { visibility: hidden; }
+  .solo-clave .pw.sin .pp { display: none; }
+  .solo-clave .texto { align-items: flex-end; }
+  .pw .pt { white-space: nowrap; border-radius: 10px; padding: 0 4px; }
+  .pw.leyendo .pt { background: #FFE14D; color: #1A3A38; }
+  .pw.leyendo .pp { transform: scale(1.12); }
+  .pw.turno .pt { background: #FFE3F1; box-shadow: inset 0 -4px 0 #EC6BA8; }
+  .pw.turno.leyendo .pt { background: #FFE14D; }
+  .frase-activa { background: rgba(42,157,143,.08); }
+  body.caa-contraste .pagina { background: #000; border-color: #fff; }
+  body.caa-contraste .pw .pp { background: #fff; border-radius: 8px; }
+  body.caa-contraste .pw.turno .pt { background: #4a1030; color: #fff; }
+
+  /* Turno del niño */
+  .turno-btn { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); min-height: clamp(150px, 30vh, 270px); max-height: 94%; overflow: hidden; width: clamp(160px, 27vw, 300px); z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .4rem; text-align: center; border: 4px solid #EC6BA8; background: #FFF0F7; color: #5E1238; border-radius: 24px; padding: .8rem; animation: latido 1.3s ease-in-out infinite; }
+  .turno-btn .ico { font-size: 3rem; line-height: 1; }
+  .turno-btn .pp { width: 84px; height: 84px; display: flex; align-items: center; justify-content: center; }
+  .turno-btn .pp img { max-width: 100%; max-height: 100%; }
+  .turno-btn .tu { display: block; font-family: 'Fredoka', sans-serif; font-weight: 600; font-size: 14px; text-transform: uppercase; letter-spacing: .06em; color: #B03A76; }
+  .turno-btn .fr { display: block; font-size: clamp(22px, 3.2vw, 38px); }
+  @keyframes latido { 0%, 100% { box-shadow: 0 0 0 0 rgba(236,107,168,.55), 0 10px 28px rgba(94,18,56,.2); } 50% { box-shadow: 0 0 0 16px rgba(236,107,168,0), 0 10px 28px rgba(94,18,56,.2); } }
+  .turno-btn:active { transform: translateY(-50%) scale(.96); }
+
+  /* Controles */
+  .controles { display: flex; align-items: center; justify-content: center; gap: clamp(.5rem, 2vw, 1.4rem); flex-wrap: wrap; }
+  .ctl { width: 64px; height: 64px; border-radius: 50%; border: 2.5px solid var(--border); background: white; font-size: 26px; display: flex; align-items: center; justify-content: center; color: var(--teal-d); transition: transform .12s; }
+  .ctl:active { transform: scale(.93); }
+  .ctl.play { width: 84px; height: 84px; font-size: 36px; background: var(--teal); border-color: var(--teal); color: white; }
+  .ctl[disabled] { opacity: .3; }
+  .ctl.llama { animation: llama 1.1s ease-in-out infinite; border-color: var(--teal); }
+  @keyframes llama { 0%, 100% { box-shadow: 0 0 0 0 rgba(42,157,143,.5); } 50% { box-shadow: 0 0 0 14px rgba(42,157,143,0); } }
+  .ctl svg { width: 30px; height: 30px; fill: currentColor; }
+  .ctl.play svg { width: 40px; height: 40px; }
+  .btn-op { position: absolute; right: 1rem; }
+  .controles-wrap { position: relative; display: flex; justify-content: center; align-items: center; }
+  body.caa-contraste .ctl { background: #000; color: #fff; border-color: #fff; }
+  body.caa-contraste .ctl.play { background: #FFE14D; color: #000; }
+
+  /* Tablero para comentar (mismo núcleo y en el mismo sitio que en Lectura compartida) */
+  .tablero-com { display: grid; grid-template-columns: 6fr 4fr; gap: 1rem; align-items: start; }
+  .tablero-com .bloque h3 { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: var(--ink3); margin: 0 0 .35rem .3rem; }
+  .tablero-com .bloque h3 small { text-transform: none; letter-spacing: 0; font-weight: 600; }
+  .tablero-com .scan-fila { display: grid; gap: .45rem; margin-bottom: .45rem; }
+  .nucleo .scan-fila { grid-template-columns: repeat(6, 1fr); }
+  .franja .scan-fila { grid-template-columns: repeat(4, 1fr); }
+  .franja { background: rgba(42,157,143,.07); border-radius: 18px; padding: .5rem; margin-top: -.5rem; }
+  .tablero-com .picto { height: clamp(64px, 10.5vh, 104px); padding: 4px; border-radius: 12px; font-size: clamp(11px, 1.4vw, 15px); }
+  .tablero-com .picto .img .emoji { font-size: clamp(22px, 4.4vh, 38px); }
+  .picto.eco { animation: eco .9s ease-out; }
+  @keyframes eco { 0% { box-shadow: 0 0 0 0 rgba(255,184,0,.9); transform: scale(1.06); } 100% { box-shadow: 0 0 0 16px rgba(255,184,0,0); transform: scale(1); } }
+  .sin-tablero .tablero-com { display: none; }
+
+  /* Final */
+  .lector .texto.final { align-items: center; }
+  .final { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; width: 100%; text-align: center; }
+  .final .grande { font-size: clamp(60px, 12vh, 110px); line-height: 1; }
+  .final .acciones { display: flex; gap: .8rem; flex-wrap: wrap; justify-content: center; }
+  .final .acciones .btn { font-size: 18px; padding: 14px 24px; }
+  .pregunta { display: flex; flex-direction: column; align-items: center; gap: 1rem; width: 100%; }
+  .pregunta .enunciado { font-size: clamp(22px, 3.2vw, 36px); }
+  .pregunta .ops { display: flex; gap: 1rem; justify-content: center; flex-wrap: wrap; }
+  .pregunta .picto { width: clamp(110px, 16vw, 170px); height: clamp(110px, 18vh, 170px); }
+  .pregunta .picto.mal { opacity: .3; }
+  .pregunta .picto.bien { border-color: #2DBE60; box-shadow: 0 0 0 5px rgba(45,190,96,.3); }
+
+  /* Opciones del cuento (adulto) */
+  .op-grupo { margin-bottom: 1.1rem; }
+  .op-grupo .lbl { display: block; font-weight: 800; font-size: 14px; margin-bottom: .45rem; }
+  .op-grupo .ayuda { font-size: 12.5px; color: #4A706D; margin-top: .35rem; line-height: 1.45; }
+
+  @media (max-width: 760px) {
+    .pagina { flex-direction: column; gap: .6rem; padding: .8rem; }
+    .ilustracion { width: 100%; height: 18vh; }
+    .tablero-com { grid-template-columns: 1fr; gap: .6rem; }
+    .franja { margin-top: 0; }
+    .tablero-com .picto { height: 64px; }
+    .tablero-com .picto .txt { font-size: 10px; }
+    .tablero-com .picto .img .emoji { font-size: 24px; }
+    .btn-op { position: static; }
+    .turno-btn { left: .8rem; right: .8rem; top: .8rem; width: auto; min-height: 0; transform: none; flex-direction: row; }
+    .turno-btn .pp { width: 60px; height: 60px; }
+  }
+  @media (max-height: 520px) {
+    .app { padding: .4rem .7rem 2rem; }
+    .lector { gap: .35rem; min-height: 0; }
+    .pagina { flex: 0 0 auto; }
+    .turno-btn { min-height: 26vh; width: 24vw; padding: .4rem; }
+    .turno-btn .fr { font-size: 18px; } .turno-btn .tu { font-size: 11px; }
+    .pagina { padding: .5rem .9rem; border-radius: 18px; }
+    .ilustracion { height: 26vh; width: 22vw; font-size: 15vh; }
+    .texto { font-size: 18px; line-height: 1.4; }
+    .pw .pp { height: 34px; width: 34px; }
+    .ctl { width: 46px; height: 46px; font-size: 20px; } .ctl.play { width: 58px; height: 58px; }
+    .ctl svg { width: 22px; height: 22px; } .ctl.play svg { width: 28px; height: 28px; }
+    .tablero-com .picto { height: 13.5vh; }
+    .tablero-com .picto .txt { font-size: 10px; }
+    .tablero-com .bloque h3 { display: none; }
+    .turno-btn .pp { width: 54px; height: 54px; } .turno-btn { padding: .6rem 1rem; }
+  }
+</style>
+
+</head>
+<body>
+<script>
+/* ── Compatibilidad con navegadores antiguos (pizarras digitales, tablets viejas) ──
+   Si el navegador no entiende clamp(), min(), max(), aspect-ratio, dvh, inset o translate/scale/rotate,
+   se reescriben los estilos de la página con medidas que sí entiende. Si no sabe dibujar emojis en color,
+   se cambian por dibujos (Twemoji). En navegadores modernos no hace nada.
+   Para probarlo en uno moderno: añadir ?antiguo a la dirección. */
+(function () {
+  function emojiEnColor() {
+    try {
+      var c = document.createElement('canvas'); c.width = c.height = 32; var x = c.getContext('2d');
+      x.textBaseline = 'top'; x.font = '28px sans-serif'; x.fillText('\ud83c\udf53', 0, 0);
+      var d = x.getImageData(0, 0, 32, 32).data;
+      for (var i = 0; i < d.length; i += 4) if (d[i + 3] > 50 && (Math.abs(d[i] - d[i + 1]) > 30 || Math.abs(d[i + 1] - d[i + 2]) > 30)) return true;
+      return false;
+    } catch (e) { return true; }
+  }
+  function sup(p, v) { try { return !!(window.CSS && CSS.supports && CSS.supports(p, v)); } catch (e) { return false; } }
+  var forzar = /[?&]antiguo\b/.test(location.search);
+  var sinClamp = forzar || !sup('width', 'clamp(1px, 2px, 3px)') || !sup('width', 'min(1px, 2px)');
+  var sinAR = forzar || !sup('aspect-ratio', '1 / 1');
+  var sinDvh = forzar || !sup('height', '1dvh');
+  var sinTrans = forzar || !sup('translate', '1px 1px');
+  var sinInset = forzar || !sup('inset', '0px');
+  var sinEmoji = forzar || !emojiEnColor();
+  if (!sinClamp && !sinAR && !sinDvh && !sinTrans && !sinInset && !sinEmoji) return;
+  document.documentElement.classList.add('nav-antiguo');
+
+  var estilos = [];
+  function recoger() { [].forEach.call(document.querySelectorAll('style'), function (s) { if (!s.__orig) { s.__orig = s.textContent; estilos.push(s); } }); }
+  function base() { return parseFloat(getComputedStyle(document.documentElement).fontSize) || 16; }
+  function aPx(v) {
+    var m = String(v).trim().match(/^(-?[\d.]+)(px|vh|vw|rem|em|dvh|svh|lvh|vmin|vmax)?$/); if (!m) return null;
+    var n = +m[1], u = m[2] || 'px', W = innerWidth, H = innerHeight;
+    if (u === 'px') return n; if (/vh$/.test(u)) return n * H / 100; if (u === 'vw') return n * W / 100;
+    if (u === 'rem' || u === 'em') return n * base(); if (u === 'vmin') return n * Math.min(W, H) / 100; if (u === 'vmax') return n * Math.max(W, H) / 100;
+    return null;
+  }
+  function evaluar(a) {
+    a = a.trim(); var p = aPx(a); if (p !== null) return p;
+    var m = a.match(/^calc\((.*)\)$/);
+    if (m && m[1].indexOf('var(') < 0 && m[1].indexOf('%') < 0) {
+      var ok = true, e = m[1].replace(/(-?[\d.]+)(px|vh|vw|rem|em|dvh|svh|lvh|vmin|vmax)/g, function (t) { var x = aPx(t); if (x === null) ok = false; return '(' + x + ')'; });
+      if (ok && /^[\d\s.()+\-*/]+$/.test(e)) { try { return Function('return ' + e)(); } catch (err) {} }
+    }
+    return null;
+  }
+  function trocear(s) { var out = [], d = 0, cur = ''; for (var i = 0; i < s.length; i++) { var c = s[i]; if (c === '(') d++; if (c === ')') d--; if (c === ',' && d === 0) { out.push(cur); cur = ''; } else cur += c; } out.push(cur); return out.map(function (x) { return x.trim(); }); }
+  function funciones(css) {
+    var re = /\b(clamp|min|max)\(((?:[^()]|\((?:[^()]|\([^()]*\))*\))*)\)/g;
+    for (var vuelta = 0; vuelta < 6; vuelta++) {
+      var antes = css;
+      css = css.replace(re, function (t, f, args) {
+        var raw = trocear(args), v = raw.map(evaluar), buenos = v.filter(function (x) { return x !== null; });
+        var r;
+        if (f === 'clamp') {
+          if (v[1] !== null) r = Math.max(v[0] !== null ? v[0] : -1e9, Math.min(v[1], v[2] !== null ? v[2] : 1e9));
+          else return raw[1];
+        } else {
+          if (!buenos.length) return raw[0];
+          r = f === 'min' ? Math.min.apply(0, buenos) : Math.max.apply(0, buenos);
+        }
+        return (Math.round(r * 10) / 10) + 'px';
+      });
+      if (css === antes) break;
+    }
+    return css;
+  }
+  /* translate/scale/rotate sueltos → transform */
+  function transformar(css) {
+    return css.replace(/\{([^{}]*)\}/g, function (t, cuerpo) {
+      if (!/(^|[;\s])(translate|scale|rotate)\s*:/.test(cuerpo)) return t;
+      var tr = '';
+      cuerpo = cuerpo.replace(/(^|[;\s])translate\s*:\s*([^;]+)/, function (x, a, v) { var p = v.trim().split(/\s+/); tr += ' translate(' + p[0] + ', ' + (p[1] || '0') + ')'; return a; })
+                     .replace(/(^|[;\s])rotate\s*:\s*([^;]+)/, function (x, a, v) { tr += ' rotate(' + v.trim() + ')'; return a; })
+                     .replace(/(^|[;\s])scale\s*:\s*([^;]+)/, function (x, a, v) { var p = v.trim().split(/\s+/); tr += ' scale(' + p[0] + ', ' + (p[1] || p[0]) + ')'; return a; });
+      return '{' + cuerpo + '; transform:' + tr + ';}';
+    });
+  }
+  /* aspect-ratio: se apunta qué elementos lo llevan para darles alto (o ancho) con JavaScript */
+  var proporciones = [];
+  function apuntarAR(css) {
+    var re = /([^{}]+)\{([^{}]*?aspect-ratio\s*:\s*([\d.]+)\s*(?:\/\s*([\d.]+))?[^{}]*)\}/g, m;
+    while ((m = re.exec(css))) { var sel = m[1].replace(/\/\*[\s\S]*?\*\//g, '').replace(/^[\s\S]*;/, '').trim(); if (sel && sel[0] !== '@') proporciones.push({ sel: sel, r: (+m[3]) / (m[4] ? +m[4] : 1) }); }
+  }
+  function reescribir() {
+    recoger(); proporciones = [];
+    estilos.forEach(function (s) {
+      var css = s.__orig;
+      if (sinAR) apuntarAR(css);
+      if (sinDvh) css = css.replace(/(\d)(dvh|svh|lvh)\b/g, '$1vh');
+      if (sinClamp) css = funciones(css);
+      if (sinTrans) css = transformar(css);
+      if (sinInset) css = css.replace(/(^|[;{\s])inset\s*:\s*([^;}]+)/g, function (t, a, v) {
+        var p = v.trim().replace(/\s*!important$/, '').split(/\s+/), imp = /!important/.test(v) ? ' !important' : '';
+        var T = p[0], R = p[1] || T, B = p[2] || T, L = p[3] || R;
+        return a + 'top:' + T + imp + ';right:' + R + imp + ';bottom:' + B + imp + ';left:' + L + imp;
+      });
+      if (forzar) css = css.replace(/aspect-ratio\s*:[^;}]+;?/g, '');   // simula un navegador que no lo entiende
+      if (s.textContent !== css) s.textContent = css;
+    });
+    ajustarAR();
+  }
+  function ajustarAR() {
+    if (!sinAR) return;
+    proporciones.forEach(function (p) {
+      var els; try { els = document.querySelectorAll(p.sel); } catch (e) { return; }
+      [].forEach.call(els, function (el) {
+        if (!el.offsetParent && getComputedStyle(el).position !== 'fixed') return;
+        var w = el.offsetWidth, h = el.offsetHeight, v;
+        if (el.__ar === 'h' || (!el.__ar && w > 2 && el.clientHeight < 2)) { el.__ar = 'h'; v = Math.round(w / p.r) + 'px'; if (el.style.height !== v) el.style.setProperty('height', v, 'important'); }
+        else if (el.__ar === 'w' || (!el.__ar && h > 2 && el.clientWidth < 2)) { el.__ar = 'w'; v = Math.round(h * p.r) + 'px'; if (el.style.width !== v) el.style.setProperty('width', v, 'important'); }
+      });
+    });
+  }
+  var pendiente = false;
+  function pronto() { if (pendiente) return; pendiente = true; requestAnimationFrame(function () { pendiente = false; ajustarAR(); }); }
+  var tRes = null;
+  addEventListener('resize', function () { clearTimeout(tRes); tRes = setTimeout(reescribir, 150); });
+  /* Emojis → dibujos de Twemoji */
+  var twCargando = false;
+  function emojis() {
+    if (!sinEmoji || twCargando) return; twCargando = true;
+    var st = document.createElement('style');
+    st.textContent = 'img.emoji{height:1em;width:1em;margin:0 .05em 0 .1em;vertical-align:-0.1em;display:inline-block;}';
+    document.head.appendChild(st);
+    var sc = document.createElement('script');
+    sc.src = 'https://cdn.jsdelivr.net/npm/@twemoji/api@15.1.0/dist/twemoji.min.js';
+    sc.onload = function () {
+      var opc = { callback: function (ic) { return 'https://cdn.jsdelivr.net/npm/@twemoji/svg@15.0.0/' + ic + '.svg'; }, onerror: function () {} };
+      var ob, cola = [], prog = false;
+      function pasar(n) { if (!n || (n.closest && n.closest('svg,canvas'))) return; try { twemoji.parse(n, opc); } catch (e) {} }
+      function vaciar() { prog = false; if (ob) ob.disconnect(); var c = cola; cola = []; c.forEach(pasar); if (ob) ob.observe(document.body, { childList: true, subtree: true, characterData: true }); }
+      pasar(document.body);
+      if (window.MutationObserver) {
+        ob = new MutationObserver(function (ms) {
+          ms.forEach(function (m) { var n = m.type === 'characterData' ? m.target.parentNode : m.target; if (n && n.nodeType === 1 && !/^(STYLE|SCRIPT)$/.test(n.nodeName)) cola.push(n); });
+          if (cola.length && !prog) { prog = true; requestAnimationFrame(vaciar); }
+        });
+        ob.observe(document.body, { childList: true, subtree: true, characterData: true });
+      }
+    };
+    document.head.appendChild(sc);
+  }
+  function arrancar() {
+    reescribir(); emojis();
+    if (sinAR && window.MutationObserver) new MutationObserver(pronto).observe(document.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden', 'class'] });
+    setTimeout(reescribir, 600);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', arrancar); else arrancar();
+})();
+</script>
+
+<main class="app">
+  <section id="biblioteca" data-scan-raiz>
+    <div class="bib-cab">
+      <div>
+        <h2>📚 Elige un cuento</h2>
+        <p>Toca un cuento y escúchalo. ¡Tú decides cuándo pasar la página!</p>
+      </div>
+      <button class="btn adulto no-barrido" id="btn-op-bib" type="button">🎛️ Opciones del cuento</button>
+    </div>
+    <h3 class="estante-t" style="margin-top:0">🏰 Cuentos populares</h3>
+    <div class="libros" id="libros"></div>
+    <h3 class="estante-t">🔁 Cuentos cortos para empezar</h3>
+    <div class="libros" id="cortos"></div>
+    <h3 class="estante-t">⭐ Mis cuentos</h3>
+    <div class="libros" id="mis-libros"></div>
+  </section>
+
+  <section id="lector" class="lector" hidden data-scan-raiz>
+    <article class="pagina" id="pagina">
+      <div class="ilustracion" id="ilus" aria-hidden="true"></div>
+      <div class="texto frase-nino" id="texto" aria-live="off"></div>
+      <span class="num-pag" id="num"></span>
+    </article>
+    <div class="controles-wrap">
+      <div class="controles scan-fila" id="controles">
+        <button class="ctl scan" id="b-prev" type="button" aria-label="Página anterior" data-decir="atrás"><svg viewBox="0 0 24 24"><path d="M15.5 4.5 8 12l7.5 7.5-1.8 1.8L4.4 12l9.3-9.3z"/></svg></button>
+        <button class="ctl scan" id="b-repetir" type="button" aria-label="Leer otra vez esta página" data-decir="otra vez"><svg viewBox="0 0 24 24"><path d="M12 5V1L7 6l5 5V7a5 5 0 1 1-5 5H5a7 7 0 1 0 7-7z"/></svg></button>
+        <button class="ctl play scan" id="b-play" type="button" aria-label="Escuchar"></button>
+        <button class="ctl scan" id="b-next" type="button" aria-label="Página siguiente" data-decir="pasar página"><svg viewBox="0 0 24 24"><path d="M8.5 4.5 16 12l-7.5 7.5 1.8 1.8 9.3-9.3-9.3-9.3z"/></svg></button>
+      </div>
+      <button class="btn adulto no-barrido btn-op" id="btn-op" type="button">🎛️ Opciones</button>
+    </div>
+    <div class="tablero-com" id="tablero"></div>
+  </section>
+</main>
+
+<div class="caa-modal" id="op-modal" role="dialog" aria-modal="true" aria-labelledby="op-t">
+  <div class="caja" style="max-width:560px">
+    <button class="cerrar" aria-label="Cerrar">✕</button>
+    <h2 id="op-t">🎛️ Opciones del cuento</h2>
+    <div class="op-grupo"><span class="lbl">Pictogramas sobre el texto</span>
+      <div class="seg" data-op="pictos"><button data-v="todas">Todas las palabras</button><button data-v="clave">Solo palabras clave</button><button data-v="no">Sin pictogramas</button></div>
+      <p class="ayuda">Para ir retirando apoyos poco a poco: de todas las palabras a las clave, y de ahí al texto solo.</p></div>
+    <div class="op-grupo"><span class="lbl">Cómo se lee</span>
+      <div class="seg" data-op="modo"><button data-v="natural">Frase a frase (natural)</button><button data-v="palabra">Palabra a palabra (despacio)</button></div>
+      <p class="ayuda">«Palabra a palabra» va perfectamente sincronizado con el resaltado; «frase a frase» suena más natural. La voz y la velocidad se cambian en ⚙️.</p></div>
+    <div class="op-grupo"><span class="lbl">Pasar de página</span>
+      <div class="seg" data-op="avance"><button data-v="pagina">Lo pasa el niño</button><button data-v="seguido">Seguido, sin parar</button></div></div>
+    <div class="op-grupo"><span class="lbl">Turno del niño (frases que se repiten)</span>
+      <div class="seg" data-op="turno"><button data-v="si">Sí: el cuento espera a que la diga</button><button data-v="no">No: la lee la voz</button></div></div>
+    <div class="op-grupo"><span class="lbl">Tablero para comentar</span>
+      <div class="seg" data-op="tablero"><button data-v="si">Sí</button><button data-v="no">No</button></div>
+      <p class="ayuda">Cuando la voz dice una palabra que está en el tablero, la casilla se ilumina: así también se modela.</p></div>
+    <div class="op-grupo"><span class="lbl">Preguntas al terminar</span>
+      <div class="seg" data-op="preguntas"><button data-v="no">No</button><button data-v="si">Sí</button></div></div>
+    <button class="btn btn-p" style="width:100%" data-cerrar>Listo</button>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════════════════════════════════════════
+   CAA · Funciones comunes · Manos con Mucho que Contar
+   © Creado por Inma Merino Rus
+
+   Qué ofrece a cada juego (objeto global CAA):
+   - CAA.init({ titulo, volver, barrido, ajustesExtra })
+   - CAA.hablar(texto)            → voz en español (es-ES, 0.85)
+   - CAA.celda(item, clase)       → botón con pictograma ARASAAC
+       item = { t:'texto', b:'búsqueda opcional', e:'emoji de reserva', id: nº ARASAAC opcional, k:'clave color', d:'lo que dice' }
+   - CAA.ponerPicto(contenedor, item)
+   - CAA.sonido('exito' | 'pop' | 'campana' | 'suave')
+   - CAA.fiesta(x, y, emojis)     → explosión de emojis
+   - CAA.scan.reiniciar()         → recalcula elementos tras cambiar la pantalla
+   - CAA.ajustes                  → ajustes guardados del usuario
+
+   Barrido: cualquier elemento con clase .scan entra en el barrido.
+   Si se agrupan dentro de .scan-fila se hace barrido fila-columna.
+   ═══════════════════════════════════════════════════════════════ */
+(function () {
+  'use strict';
+
+  function leer(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
+  function guardar(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }
+  function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+
+  /* ── Ajustes ── */
+  var DEF = { acceso: 'tactil', velocidad: 1800, voz: true, vozBarrido: false, contraste: false, sonidos: true, pinActivo: false, pinSalir: false, vozNombre: '', vozVel: 0.85, vozTono: 1, permanencia: 1200 };
+  var aj = Object.assign({}, DEF, leer('caa-ajustes') || {});
+  /* La contraseña viene desactivada de serie (las familias no la conocen). Quien ya hubiera usado
+     los juegos la tenía activada por defecto: se desactiva una sola vez; quien la quiera, la activa en Ajustes. */
+  if (!leer('caa-pin-v2')) { if (leer('caa-ajustes')) { aj.pinActivo = false; aj.pinSalir = false; guardar('caa-ajustes', aj); } guardar('caa-pin-v2', 1); }
+  var oyentes = [];
+  function cambiar(k, v) { aj[k] = v; guardar('caa-ajustes', aj); aplicar(); oyentes.forEach(function (f) { f(aj); }); }
+
+  /* ── Voz ── */
+  var voz = null;
+  /* Voces: se puede elegir una parecida a la del comunicador del niño.
+     Por defecto, voz femenina si el dispositivo la tiene. */
+  var FEM = /m[oó]nica|paulina|marisol|luc[ií]a|elvira|helena|laura|sabina|dalia|isabel|carmen|ximena|elena|in[eé]s|mar[ií]a|sandy|shelley|\bflo\b|grandma|abuela|google espa|female|mujer/i;
+  var MASC = /jorge|juan|diego|pablo|[aá]lvaro|ra[uú]l|carlos|alonso|enrique|jos[eé]|eddy|reed|rocko|grandpa|abuelo|gonzalo|dar[ií]o|jaime|tom[aá]s|andr[eé]s|\bmale\b|hombre/i;
+  var pintarVoces = null;
+  function generoVoz(v) { return FEM.test(v.name) ? 'f' : (MASC.test(v.name) ? 'm' : ''); }
+  function vocesEs() { return speechSynthesis.getVoices().filter(function (v) { return /^es/i.test(v.lang); }); }
+  function elegirVoz() {
+    var vs = vocesEs();
+    var fija = aj.vozNombre && vs.find(function (v) { return v.name === aj.vozNombre; });
+    voz = fija ||
+          vs.find(function (v) { return v.lang === 'es-ES' && generoVoz(v) === 'f'; }) ||
+          vs.find(function (v) { return generoVoz(v) === 'f'; }) ||
+          vs.find(function (v) { return v.lang === 'es-ES'; }) || vs[0] || null;
+    if (pintarVoces) pintarVoces();
+  }
+  if ('speechSynthesis' in window) { elegirVoz(); speechSynthesis.onvoiceschanged = elegirVoz; }
+
+  function hablar(texto, forzar) {
+    if (!texto || (!aj.voz && !forzar) || !('speechSynthesis' in window)) return Promise.resolve();
+    return new Promise(function (ok) {
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(texto);
+      u.lang = voz ? voz.lang : 'es-ES'; u.rate = aj.vozVel || 0.85; u.pitch = aj.vozTono || 1; if (voz) u.voice = voz;
+      var hecho = false; function fin() { if (!hecho) { hecho = true; ok(); } }
+      u.onend = fin; u.onerror = fin;
+      setTimeout(function () { speechSynthesis.speak(u); }, 30);
+      setTimeout(fin, 1200 + texto.length * 110);
+    });
+  }
+
+  /* ── Pictogramas ARASAAC ── */
+  var cache = leer('caa-pictos') || {};
+  var elegidos = leer('caa-picto-elegido') || {};
+  var pendientes = {};
+  function buscar(tipo, p) {
+    return fetch('https://api.arasaac.org/v1/pictograms/es/' + tipo + '/' + encodeURIComponent(p))
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (d) { return Array.isArray(d) && d.length ? d[0]._id : null; });
+  }
+  function pictoId(p) {
+    p = String(p).toLowerCase().trim();
+    if (elegidos[p] != null) return Promise.resolve(elegidos[p]);
+    if (cache[p] != null) return Promise.resolve(cache[p]);
+    if (pendientes[p]) return pendientes[p];
+    pendientes[p] = buscar('bestsearch', p)
+      .then(function (id) { return id != null ? id : buscar('search', p); })
+      .then(function (id) { if (id != null) { cache[p] = id; guardar('caa-pictos', cache); } return id; })
+      .catch(function () { return null; });
+    return pendientes[p];
+  }
+  function pictoUrl(id) { return 'https://static.arasaac.org/pictograms/' + id + '/' + id + '_300.png'; }
+
+  function ponerPicto(cont, it) {
+    if (!cont || it.sinPicto) return;
+    var clave = it.id != null ? null : String(it.b || it.t).toLowerCase().trim();
+    if (clave) cont.dataset.pictoKey = clave;
+    var prom = it.id != null ? Promise.resolve(it.id) : pictoId(clave);
+    prom.then(function (id) { if (id != null) pintarImg(cont, id); });
+  }
+  function pintarImg(cont, id) {
+    var img = new Image(); img.alt = ''; img.decoding = 'async';
+    img.onload = function () { cont.innerHTML = ''; cont.appendChild(img); };
+    img.src = pictoUrl(id);
+  }
+
+  function celda(it, clase) {
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'picto scan ' + (it.k || '') + ' ' + (clase || '');
+    b.dataset.decir = it.d || it.t;
+    b.setAttribute('aria-label', it.t);
+    b.innerHTML = '<span class="img"><span class="emoji" aria-hidden="true">' + (it.e || '') + '</span></span>' +
+                  '<span class="txt">' + esc(it.t) + '</span>';
+    ponerPicto(b.querySelector('.img'), it);
+    return b;
+  }
+
+  /* ── Sonidos (Web Audio) ── */
+  var ac = null;
+  function tono(f, t0, dur, tipo, vol) {
+    var o = ac.createOscillator(), g = ac.createGain();
+    o.type = tipo || 'sine'; o.frequency.value = f;
+    g.gain.setValueAtTime(0.0001, ac.currentTime + t0);
+    g.gain.exponentialRampToValueAtTime(vol || 0.25, ac.currentTime + t0 + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, ac.currentTime + t0 + dur);
+    o.connect(g); g.connect(ac.destination); o.start(ac.currentTime + t0); o.stop(ac.currentTime + t0 + dur + 0.05);
+  }
+  function sonido(tipo) {
+    if (!aj.sonidos) return;
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      if (ac.state === 'suspended') ac.resume();
+      if (tipo === 'exito') { [523, 659, 784, 1047].forEach(function (f, i) { tono(f, i * 0.09, 0.35, 'triangle'); }); }
+      else if (tipo === 'pop') { tono(880, 0, 0.12, 'sine', 0.3); tono(1320, 0.04, 0.1, 'sine', 0.15); }
+      else if (tipo === 'campana') { tono(1047, 0, 1.2, 'sine', 0.2); tono(1568, 0, 0.8, 'sine', 0.08); }
+      else { tono(440, 0, 0.25, 'sine', 0.15); }
+    } catch (e) {}
+  }
+
+  /* ── Fiesta de emojis ── */
+  function fiesta(x, y, emojis, n) {
+    emojis = emojis || ['⭐', '✨', '🎉', '💛', '🌟'];
+    n = n || 14;
+    if (x == null) { x = innerWidth / 2; y = innerHeight / 2; }
+    for (var i = 0; i < n; i++) {
+      var s = document.createElement('span');
+      s.textContent = emojis[i % emojis.length];
+      s.setAttribute('aria-hidden', 'true');
+      var ang = Math.random() * Math.PI * 2, dist = 80 + Math.random() * 160;
+      s.style.cssText = 'position:fixed;left:' + x + 'px;top:' + y + 'px;font-size:' + (24 + Math.random() * 26) +
+        'px;pointer-events:none;z-index:8000;transition:transform 1s cubic-bezier(.2,.8,.3,1),opacity 1s;transform:translate(-50%,-50%)';
+      document.body.appendChild(s);
+      (function (s, dx, dy) {
+        requestAnimationFrame(function () { requestAnimationFrame(function () {
+          s.style.transform = 'translate(calc(-50% + ' + dx + 'px), calc(-50% + ' + dy + 'px)) scale(1.2) rotate(' + (Math.random() * 90 - 45) + 'deg)';
+          s.style.opacity = '0';
+        }); });
+        setTimeout(function () { s.remove(); }, 1100);
+      })(s, Math.cos(ang) * dist, Math.sin(ang) * dist);
+    }
+  }
+
+
+  /* ═══ Elegir pictograma (se recuerda en todos los juegos del dispositivo) ═══ */
+  function buscarVarios(p) {
+    return fetch('https://api.arasaac.org/v1/pictograms/es/search/' + encodeURIComponent(p))
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (d) { return Array.isArray(d) ? d.map(function (x) { return x._id; }) : []; });
+  }
+  var selector = null, modoElegir = false, aviso = null;
+  function construirSelector() {
+    var m = document.createElement('div');
+    m.className = 'caa-modal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'caa-sel-h');
+    m.innerHTML = '<div class="caja" style="max-width:640px">' +
+      '<button class="cerrar" aria-label="Cerrar">✕</button>' +
+      '<h2 id="caa-sel-h">Elige el pictograma para <span id="caa-sel-t"></span></h2>' +
+      '<form class="caa-sel-busca"><input id="caa-sel-q" aria-label="Buscar con otra palabra" placeholder="Buscar con otra palabra (p. ej. balón)"><button class="btn btn-s" type="submit">🔍 Buscar</button></form>' +
+      '<div class="caa-sel-grid"></div>' +
+      '<div class="caa-sel-pie"><button class="btn" data-serie>↺ Volver al de serie</button><button class="btn btn-p" data-cancelar>Cancelar</button></div>' +
+      '<p style="font-size:11px;color:#6E8F8C;margin-top:.8rem">Pictogramas de Sergio Palao · ARASAAC (Gobierno de Aragón) · CC BY-NC-SA</p></div>';
+    document.body.appendChild(m);
+    m.addEventListener('click', function (e) {
+      if (e.target === m || e.target.closest('.cerrar') || e.target.closest('[data-cancelar]')) cerrarSelector();
+      if (e.target.closest('[data-serie]')) elegir(selector.clave, null);
+    });
+    m.querySelector('form').addEventListener('submit', function (e) { e.preventDefault(); var q = m.querySelector('#caa-sel-q').value.trim(); if (q) cargarOpciones(q); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && m.classList.contains('abierto')) cerrarSelector(); });
+    selector = { el: m };
+  }
+  function abrirSelector(clave, alElegir) {
+    clave = String(clave).toLowerCase().trim(); if (!clave) return;
+    if (!selector) construirSelector();
+    selector.clave = clave; selector.alElegir = alElegir;
+    selector.el.querySelector('#caa-sel-t').textContent = '«' + clave + '»';
+    selector.el.querySelector('#caa-sel-q').value = '';
+    cargarOpciones(clave);
+    selector.el.classList.add('abierto');
+    selector.el.querySelector('.cerrar').focus();
+  }
+  function cerrarSelector() { if (selector) selector.el.classList.remove('abierto'); }
+  function cargarOpciones(q) {
+    var g = selector.el.querySelector('.caa-sel-grid');
+    g.innerHTML = '<p class="caa-sel-msg">Buscando en ARASAAC…</p>';
+    buscarVarios(q).then(function (ids) {
+      if (!ids.length) { g.innerHTML = '<p class="caa-sel-msg">No hay pictogramas para «' + esc(q) + '». Prueba con otra palabra.</p>'; return; }
+      var actual = elegidos[selector.clave] != null ? elegidos[selector.clave] : cache[selector.clave];
+      g.innerHTML = '';
+      ids.slice(0, 48).forEach(function (id) {
+        var b = document.createElement('button'); b.type = 'button';
+        b.className = 'caa-sel-op' + (id === actual ? ' actual' : '');
+        b.setAttribute('aria-label', 'Pictograma ' + (id === actual ? '(el actual)' : 'opción'));
+        b.innerHTML = '<img alt="" loading="lazy" src="' + pictoUrl(id) + '">';
+        b.onclick = function () { elegir(selector.clave, id); };
+        g.appendChild(b);
+      });
+    }).catch(function () { g.innerHTML = '<p class="caa-sel-msg">No se ha podido conectar con ARASAAC. Comprueba la conexión a internet.</p>'; });
+  }
+  function elegir(clave, id) {
+    if (id == null) delete elegidos[clave]; else elegidos[clave] = id;
+    guardar('caa-picto-elegido', elegidos);
+    document.querySelectorAll('[data-picto-key]').forEach(function (c) {
+      if (c.dataset.pictoKey !== clave) return;
+      if (id != null) pintarImg(c, id);
+      else pictoId(clave).then(function (i) { if (i != null) pintarImg(c, i); });
+    });
+    var cb = selector.alElegir; cerrarSelector(); sonido('pop');
+    if (cb) cb(id);
+  }
+  function activarElegir(on) {
+    modoElegir = !!on;
+    document.body.classList.toggle('caa-eligiendo', modoElegir);
+    if (modoElegir && !aviso) {
+      aviso = document.createElement('div'); aviso.className = 'caa-aviso-elegir'; aviso.setAttribute('role', 'status');
+      aviso.innerHTML = '<span>✏️ Toca un pictograma para cambiarlo</span><button type="button">Terminar</button>';
+      aviso.querySelector('button').onclick = function () { activarElegir(false); };
+      document.body.appendChild(aviso);
+    }
+    if (aviso) aviso.hidden = !modoElegir;
+    if (modoElegir) { clearInterval(scan.timer); limpiar(); } else api_scan.reiniciar();
+  }
+  document.addEventListener('click', function (e) {
+    if (!modoElegir || e.target.closest('.caa-modal') || e.target.closest('.caa-aviso-elegir') || e.target.closest('.caa-barra')) return;
+    var k = e.target.closest('[data-picto-key]');
+    if (!k) { var p = e.target.closest('.picto, button'); k = p && p.querySelector('[data-picto-key]'); }
+    if (!k) return;
+    e.preventDefault(); e.stopPropagation();
+    abrirSelector(k.dataset.pictoKey);
+  }, true);
+
+  /* ═══ Barrido ═══ */
+  var scan = { activo: false, i: -1, fila: null, vueltas: 0, timer: null, pausaHasta: 0, propio: false, items: [] };
+
+  function visible(el) {
+    if (el.disabled || el.closest('[hidden]') || el.closest('.caa-barra') || el.closest('.caa-modal')) return false;
+    if (!(el.offsetWidth || el.offsetHeight || el.getClientRects().length)) return false;
+    return getComputedStyle(el).visibility !== 'hidden';
+  }
+  function raiz() {
+    var r = [].filter.call(document.querySelectorAll('[data-scan-raiz]'), function (x) { return !x.hidden && x.offsetParent !== null; });
+    return r.length ? r[r.length - 1] : document;
+  }
+  function unidades() {
+    var r = raiz();
+    if (scan.fila) {
+      if (!r.contains(scan.fila) || !visible(scan.fila)) scan.fila = null;
+    }
+    if (scan.fila) return [].filter.call(scan.fila.querySelectorAll('.scan'), visible);
+    return [].filter.call(r.querySelectorAll('.scan-fila, .scan'), function (el) {
+      if (!visible(el)) return false;
+      if (el.classList.contains('scan-fila')) return [].some.call(el.querySelectorAll('.scan'), visible);
+      return !el.parentElement.closest('.scan-fila');
+    });
+  }
+  function limpiar() {
+    document.querySelectorAll('.caa-foco, .caa-foco-fila').forEach(function (e) { e.classList.remove('caa-foco', 'caa-foco-fila'); });
+  }
+  function marcar() {
+    limpiar();
+    var el = scan.items[scan.i]; if (!el) return;
+    el.classList.add(el.classList.contains('scan-fila') ? 'caa-foco-fila' : 'caa-foco');
+    el.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+    if (aj.vozBarrido && !el.classList.contains('scan-fila')) hablar(el.dataset.decir || el.getAttribute('aria-label') || el.textContent.trim());
+  }
+  function avanzar() {
+    scan.items = unidades();
+    if (!scan.items.length) { limpiar(); return; }
+    scan.i++;
+    if (scan.i >= scan.items.length) {
+      scan.i = 0; scan.vueltas++;
+      if (scan.fila && scan.vueltas >= 2) {
+        var f = scan.fila; scan.fila = null; scan.vueltas = 0;
+        scan.items = unidades(); scan.i = Math.max(0, scan.items.indexOf(f));
+      }
+    }
+    marcar();
+  }
+  function seleccionar() {
+    var el = scan.items[scan.i];
+    if (!el || !document.contains(el)) { avanzar(); return; }
+    if (el.classList.contains('scan-fila')) {
+      scan.fila = el; scan.i = -1; scan.vueltas = 0; avanzar(); reloj(); return;
+    }
+    scan.propio = true; el.click(); scan.propio = false;
+    scan.fila = null; scan.vueltas = 0; scan.i = -1;
+    scan.pausaHasta = Date.now() + Math.max(1500, aj.velocidad);
+    limpiar();
+    setTimeout(function () { if (scan.activo && aj.acceso === 'pasos') avanzar(); }, 400);
+    reloj();
+  }
+  function reloj() {
+    clearInterval(scan.timer);
+    if (!scan.activo || aj.acceso !== 'barrido') return;
+    scan.timer = setInterval(function () {
+      if (modoElegir || document.hidden || Date.now() < scan.pausaHasta || document.querySelector('.caa-modal.abierto')) return;
+      avanzar();
+    }, aj.velocidad);
+  }
+  function exento(t) { return t.closest && (t.closest('.caa-barra') || t.closest('.caa-modal') || t.closest('.no-barrido') || t.closest('.adulto')); }
+  function escribiendo(t) { return t && (/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) || t.isContentEditable); }
+
+  document.addEventListener('keydown', function (e) {
+    if (modoElegir || !scan.activo || aj.acceso === 'tactil' || aj.acceso === 'mirada' || escribiendo(e.target) || document.querySelector('.caa-modal.abierto') || !unidades().length) return;
+    if (e.code === 'Space' || e.code === 'Enter' || e.code === 'NumpadEnter') {
+      e.preventDefault();
+      if (e.repeat) return;
+      if (aj.acceso === 'barrido') seleccionar();
+      else if (e.code === 'Space') avanzar();
+      else seleccionar();
+    }
+  });
+  document.addEventListener('pointerdown', function (e) {
+    if (modoElegir || !scan.activo || aj.acceso !== 'barrido' || exento(e.target) || !unidades().length) return;
+    e.preventDefault(); seleccionar();
+  });
+  document.addEventListener('click', function (e) {
+    if (modoElegir || !scan.activo || aj.acceso !== 'barrido' || scan.propio || exento(e.target) || !unidades().length) return;
+    e.preventDefault(); e.stopPropagation();
+  }, true);
+
+  var api_scan = {
+    reiniciar: function () { scan.fila = null; scan.i = -1; scan.vueltas = 0; limpiar(); if (scan.activo && aj.acceso !== 'tactil' && aj.acceso !== 'mirada') { reloj(); if (aj.acceso === 'pasos') avanzar(); } },
+    pausar: function (ms) { scan.pausaHasta = Date.now() + ms; }
+  };
+
+  /* ═══ Acceso con la mirada: selección por permanencia ═══
+     Con un lector ocular (o ratón de cabeza) que mueve el puntero: mantener el puntero
+     sobre una opción (.scan o .mirable) durante «permanencia» milisegundos la activa.
+     Después hay que apartar la mirada para volver a activarla. */
+  var mir = { el: null, t0: 0, raf: 0, hecho: null, anillo: null };
+  function anilloMirada() {
+    if (mir.anillo) return mir.anillo;
+    var a = document.createElement('div'); a.className = 'caa-anillo'; a.setAttribute('aria-hidden', 'true');
+    a.innerHTML = '<svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="32" class="fondo"/><circle cx="40" cy="40" r="32" class="carga" pathLength="100"/></svg>';
+    document.body.appendChild(a); mir.anillo = a; return a;
+  }
+  function objetivoMirada(x, y) {
+    var el = document.elementFromPoint(x, y); if (!el || !el.closest) return null;
+    if (el.closest('.caa-modal') || el.closest('.caa-barra') || document.querySelector('.caa-modal.abierto')) return null;
+    var t = el.closest('.scan, .mirable');
+    if (!t || t.disabled || t.closest('[hidden]')) return null;
+    return t;
+  }
+  function soltarMirada() {
+    cancelAnimationFrame(mir.raf);
+    if (mir.el) mir.el.classList.remove('caa-mirando');
+    if (mir.anillo) mir.anillo.style.display = 'none';
+  }
+  function cicloMirada() {
+    if (!mir.el || aj.acceso !== 'mirada' || modoElegir) { soltarMirada(); return; }
+    if (!document.contains(mir.el)) { soltarMirada(); mir.el = null; return; }
+    var p = Math.min(1, (performance.now() - mir.t0) / (aj.permanencia || 1200));
+    var r = mir.el.getBoundingClientRect(), a = anilloMirada();
+    a.style.display = 'block'; a.style.left = (r.left + r.width / 2) + 'px'; a.style.top = (r.top + r.height / 2) + 'px';
+    a.querySelector('.carga').style.strokeDashoffset = String(100 - p * 100);
+    if (p >= 1) {
+      var el = mir.el; mir.hecho = el; mir.ultima = { el: el, t: Date.now() }; soltarMirada();
+      el.classList.add('caa-mirada-ok'); setTimeout(function () { el.classList.remove('caa-mirada-ok'); }, 450);
+      el.click();
+      return;
+    }
+    mir.raf = requestAnimationFrame(cicloMirada);
+  }
+  function moverMirada(x, y) {
+    if (aj.acceso !== 'mirada' || modoElegir) return;
+    var t = objetivoMirada(x, y);
+    if (t === mir.el) return;
+    soltarMirada();
+    mir.el = t;
+    if (t !== mir.hecho) mir.hecho = null;
+    if (!t || t === mir.hecho) return;
+    mir.t0 = performance.now(); t.classList.add('caa-mirando');
+    mir.raf = requestAnimationFrame(cicloMirada);
+  }
+  var punteroVisto = false;
+  document.addEventListener('pointermove', function (e) { if (e.pointerType !== 'touch') punteroVisto = true; moverMirada(e.clientX, e.clientY); }, { passive: true });
+  /* Si el sistema (iPad, Control ocular de Windows, Irisbond…) ya hace el clic por permanencia,
+     evitamos que se active dos veces: se ignora el clic real que llega justo después del nuestro,
+     y un clic real cancela la carga del anillo. */
+  document.addEventListener('click', function (e) {
+    if (aj.acceso !== 'mirada' || !e.isTrusted) return;
+    var u = mir.ultima;
+    if (u && Date.now() - u.t < 1500 && (u.el === e.target || u.el.contains(e.target))) { e.preventDefault(); e.stopPropagation(); return; }
+    var t = e.target.closest && e.target.closest('.scan, .mirable');
+    if (t && t === mir.el) { soltarMirada(); mir.hecho = t; }
+  }, true);
+  /* Aviso si en modo mirada no llega ningún puntero (p. ej. tablet sin control por permanencia del sistema) */
+  setTimeout(function () {
+    if (aj.acceso !== 'mirada' || punteroVisto) return;
+    modalInfo('👁️ No llega el puntero del lector ocular',
+      'El modo «Mirada» necesita que el lector ocular mueva un puntero por la pantalla, y no se detecta ninguno.<br><br>' +
+      '<b>En iPad con Irisbond Hiru:</b> Ajustes → Accesibilidad → Tocar → <b>AssistiveTouch</b> → activa el <b>Control de permanencia</b> y elige el tiempo. Después, aquí en ⚙️ pon <b>«Táctil / ratón»</b>: el iPad hará el clic por permanencia en toda la web.<br><br>' +
+      '<b>En Windows con Irisbond:</b> abre <b>EasyClick</b> para que la mirada mueva el ratón. Si EasyClick ya hace el clic por permanencia, pon aquí «Táctil / ratón». Si quieres ver el anillo de carga de la web, desactiva el clic de EasyClick y deja aquí «Mirada». El Control ocular de Windows no mueve el ratón de forma continua y no sirve para este modo.');
+  }, 9000);
+  document.addEventListener('mouseleave', function () { soltarMirada(); mir.el = null; mir.hecho = null; });
+
+  /* ── Aplicar ajustes ── */
+  function aplicar() {
+    document.body.classList.toggle('caa-contraste', !!aj.contraste);
+    document.body.classList.toggle('caa-barrido-activo', scan.activo && aj.acceso === 'barrido');
+    if (!scan.activo || aj.acceso === 'tactil' || aj.acceso === 'mirada') { clearInterval(scan.timer); limpiar(); }
+    else api_scan.reiniciar();
+  }
+
+
+  /* ═══ Letra escolar (se recuerda en todos los juegos) ═══ */
+  var letra = leer('caa-letra') === 'minus' ? 'minus' : 'mayus';
+  var oyentesLetra = [];
+  function aplicarLetra() {
+    document.body.classList.toggle('modo-minus', letra === 'minus');
+    document.querySelectorAll('.caa-letra button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.l === letra ? 'true' : 'false'); });
+  }
+  function ponerLetra(l) { letra = l === 'minus' ? 'minus' : 'mayus'; guardar('caa-letra', letra); aplicarLetra(); oyentesLetra.forEach(function (f) { f(letra); }); }
+
+  /* ═══ Pantalla completa ═══ */
+  var ICO_FS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>';
+  var ICO_FS_SALIR = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+  function enPantallaCompleta() { return !!(document.fullscreenElement || document.webkitFullscreenElement); }
+  function pantallaCompleta() {
+    var d = document.documentElement;
+    if (enPantallaCompleta()) {
+      try { if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock(); } catch (e) {}
+      (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      return;
+    }
+    var pedir = d.requestFullscreen || d.webkitRequestFullscreen;
+    if (!pedir) { avisoPantallaCompleta(); return; }
+    var pr;
+    try { pr = pedir.call(d, { navigationUI: 'hide' }); } catch (e) { avisoPantallaCompleta(); return; }
+    var girar = function () { if (opciones.horizontal && screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(function () {}); };
+    if (pr && pr.then) pr.then(girar).catch(avisoPantallaCompleta); else girar();
+  }
+  function iconoPantalla() {
+    var b = document.querySelector('.btn-fs'); if (!b) return;
+    var on = enPantallaCompleta();
+    b.innerHTML = on ? ICO_FS_SALIR : ICO_FS;
+    b.setAttribute('aria-label', on ? 'Salir de pantalla completa' : 'Pantalla completa'); b.title = b.getAttribute('aria-label');
+  }
+  document.addEventListener('fullscreenchange', iconoPantalla);
+  document.addEventListener('webkitfullscreenchange', iconoPantalla);
+  function avisoPantallaCompleta() {
+    modalInfo('📱 Pantalla completa',
+      'Este dispositivo no deja poner la web a pantalla completa desde el navegador (pasa en los iPhone).<br><br>' +
+      '<b>Para conseguirlo:</b> pulsa <b>Compartir</b> (el cuadrado con la flecha hacia arriba) → <b>Añadir a pantalla de inicio</b>. Abriendo la web desde ese icono se ve a pantalla completa.<br><br>' +
+      '<b>Para ponerla en horizontal:</b> desactiva el bloqueo de rotación en el Centro de control y gira el móvil.');
+  }
+  function modalInfo(titulo, html, alCerrar) {
+    var m = document.createElement('div'); m.className = 'caa-modal abierto'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true');
+    m.innerHTML = '<div class="caja" style="max-width:460px"><button class="cerrar" aria-label="Cerrar">✕</button><h2>' + titulo + '</h2>' +
+      '<div style="font-size:15px;line-height:1.6;color:#1A3A38">' + html + '</div>' +
+      '<button class="btn btn-p" style="width:100%;margin-top:1.2rem" data-cerrar>Entendido</button></div>';
+    document.body.appendChild(m);
+    m.addEventListener('click', function (e) { if (e.target === m || e.target.closest('.cerrar') || e.target.closest('[data-cerrar]')) { m.remove(); if (alCerrar) alCerrar(); api_scan.reiniciar(); } });
+    m.querySelector('[data-cerrar]').focus();
+    return m;
+  }
+
+  /* ═══ Contraseña del adulto (control parental) ═══ */
+  function pinGuardado() { var p = leer('caa-pin'); return /^\d{4}$/.test(p) ? p : '1234'; }
+  var desbloqueadoHasta = 0, pinM = null;
+  function pedirPin(cb, motivo) {
+    if (!aj.pinActivo || Date.now() < desbloqueadoHasta) { cb(); return; }
+    if (!pinM) construirPin();
+    pinM.cb = cb; pinM.valor = ''; puntosPin(); pinM.el.querySelector('.pin-error').textContent = '';
+    pinM.el.querySelector('.motivo').textContent = motivo || 'Esta opción es para el adulto.';
+    pinM.el.classList.add('abierto');
+    clearInterval(scan.timer); limpiar();
+    pinM.el.querySelector('.pin-teclas button').focus();
+  }
+  function construirPin() {
+    var m = document.createElement('div');
+    m.className = 'caa-modal caa-pin'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'caa-pin-t');
+    var teclas = '';
+    ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'x', '0', '<'].forEach(function (k) {
+      if (k === 'x') teclas += '<button type="button" data-k="x" aria-label="Cancelar">✕</button>';
+      else if (k === '<') teclas += '<button type="button" class="borrar" data-k="<" aria-label="Borrar">⌫</button>';
+      else teclas += '<button type="button" data-k="' + k + '">' + k + '</button>';
+    });
+    m.innerHTML = '<div class="caja"><div class="ico" aria-hidden="true">🔒</div><h2 id="caa-pin-t">Zona del adulto</h2>' +
+      '<p class="motivo"></p><div class="pin-puntos" aria-hidden="true"><span></span><span></span><span></span><span></span></div>' +
+      '<div class="pin-teclas">' + teclas + '</div><p class="pin-error" role="alert"></p>' +
+      '<p class="pin-olvido">La contraseña de serie es <b>1234</b>. Se cambia en ⚙️ Ajustes → Control parental.</p></div>';
+    document.body.appendChild(m);
+    m.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-k]');
+      if (e.target === m) { cerrarPin(); return; }
+      if (!b) return;
+      var k = b.dataset.k;
+      if (k === 'x') cerrarPin(); else if (k === '<') { pinM.valor = pinM.valor.slice(0, -1); puntosPin(); } else teclaPin(k);
+    });
+    document.addEventListener('keydown', function (e) {
+      if (!m.classList.contains('abierto')) return;
+      if (/^\d$/.test(e.key)) { e.preventDefault(); teclaPin(e.key); }
+      else if (e.key === 'Backspace') { e.preventDefault(); pinM.valor = pinM.valor.slice(0, -1); puntosPin(); }
+      else if (e.key === 'Escape') cerrarPin();
+    });
+    pinM = { el: m, valor: '', cb: null };
+  }
+  function puntosPin() { pinM.el.querySelectorAll('.pin-puntos span').forEach(function (s, i) { s.classList.toggle('lleno', i < pinM.valor.length); }); }
+  function teclaPin(k) {
+    if (pinM.valor.length >= 4) return;
+    pinM.valor += k; puntosPin();
+    if (pinM.valor.length < 4) return;
+    if (pinM.valor === pinGuardado()) {
+      desbloqueadoHasta = Date.now() + 5 * 60 * 1000;
+      var cb = pinM.cb; cerrarPin(true); if (cb) cb();
+    } else {
+      pinM.el.querySelector('.pin-error').textContent = 'Contraseña incorrecta';
+      pinM.el.classList.add('temblor');
+      setTimeout(function () { pinM.el.classList.remove('temblor'); pinM.valor = ''; puntosPin(); }, 700);
+    }
+  }
+  function cerrarPin(ok) { pinM.el.classList.remove('abierto'); pinM.cb = null; if (!ok) api_scan.reiniciar(); }
+
+  /* Elementos con clase .adulto: piden la contraseña antes de funcionar (5 minutos sin volver a pedirla) */
+  var pasarAdulto = false;
+  document.addEventListener('click', function (e) {
+    if (pasarAdulto || !aj.pinActivo || Date.now() < desbloqueadoHasta || !e.target.closest) return;
+    if (!e.target.closest('.adulto') || e.target.closest('.caa-modal')) return;
+    e.preventDefault(); e.stopPropagation();
+    var obj = e.target.closest('button, a, summary, input, select, label, [data-k]') || e.target;
+    pedirPin(function () { pasarAdulto = true; try { obj.click(); if (obj.focus) obj.focus(); } finally { pasarAdulto = false; } });
+  }, true);
+
+  function bienvenida() {
+    if (leer('caa-bienvenida-v1')) return;
+    var m = modalInfo('👋 Antes de empezar',
+      '<div><div class="bloque"><span class="i">⛶</span><span>Usa el botón de <b>pantalla completa</b> (arriba a la derecha) para que el juego ocupe toda la pantalla. En el móvil, ponlo en horizontal.</span></div>' +
+      '<div class="bloque"><span class="i" style="font-family:var(--font-mayus)">Aa</span><span>Elige <b>MAYÚSCULAS o minúsculas</b>. Se usa la letra escolar y se recuerda en todos los juegos.</span></div>' +
+      '<div class="bloque"><span class="i">🔒</span><span>Los <b>ajustes ⚙️</b> y las opciones del adulto piden una contraseña para que el niño no las cambie sin querer. La contraseña es <span class="pin-chip">1234</span> y puedes cambiarla en ⚙️ Ajustes → Control parental.</span></div></div>',
+      function () { guardar('caa-bienvenida-v1', true); });
+    m.classList.add('caa-bienv');
+    m.querySelector('[data-cerrar]').textContent = '¡Entendido!';
+  }
+
+  /* ── Panel de ajustes ── */
+  function construirAjustes(extra, conBarrido) {
+    var m = document.createElement('div');
+    m.className = 'caa-modal'; m.id = 'caa-ajustes';
+    m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'caa-aj-t');
+    m.innerHTML =
+      '<div class="caja">' +
+      '<button class="cerrar" aria-label="Cerrar ajustes">✕</button>' +
+      '<h2 id="caa-aj-t">⚙️ Ajustes</h2>' +
+      (conBarrido ?
+        '<div class="ajuste"><span class="lbl">Forma de acceso</span><div class="seg" data-k="acceso">' +
+          '<button data-v="tactil">👆 Táctil / ratón</button>' +
+          '<button data-v="barrido">🔘 Barrido automático (1 pulsador)</button>' +
+          '<button data-v="pasos">🔘🔘 Paso a paso (2 pulsadores)</button>' +
+          '<button data-v="mirada">👁️ Mirada (permanencia)</button></div>' +
+          '<p class="ayuda" id="caa-ayuda-acceso"></p></div>' +
+        '<div class="ajuste" id="caa-aj-vel"><label for="caa-vel">Velocidad del barrido: <span id="caa-vel-v"></span></label>' +
+          '<input type="range" id="caa-vel" min="800" max="5000" step="100"></div>' +
+        '<div class="ajuste" id="caa-aj-mir"><label for="caa-mir">Tiempo mirando para elegir: <span id="caa-mir-v"></span></label>' +
+          '<input type="range" id="caa-mir" min="500" max="3000" step="100"></div>' : '') +
+      '<div class="ajuste"><span class="lbl">Voz y sonido</span>' +
+        '<label class="fila-check"><input type="checkbox" data-c="voz"> Voz (lee en voz alta)</label>' +
+        '<div class="voz-elegir"><select id="caa-voz-sel" aria-label="Elegir voz"></select><button type="button" class="btn btn-s" data-probar>🔊 Probar</button></div>' +
+        '<p class="ayuda" style="margin:-.1rem 0 .4rem">Elige una voz parecida a la de su comunicador (♀ femenina · ♂ masculina). Las voces dependen de cada dispositivo.</p>' +
+        '<label class="mini-rango">Velocidad <input type="range" id="caa-voz-vel" min="0.6" max="1.2" step="0.05"></label>' +
+        '<label class="mini-rango">Tono <small>(más alto = suena más infantil)</small> <input type="range" id="caa-voz-tono" min="0.8" max="1.6" step="0.05"></label>' +
+        (conBarrido ? '<label class="fila-check"><input type="checkbox" data-c="vozBarrido"> Decir cada opción al recorrerla (barrido auditivo)</label>' : '') +
+        '<label class="fila-check"><input type="checkbox" data-c="sonidos"> Efectos de sonido</label></div>' +
+      '<div class="ajuste"><span class="lbl">Vista</span>' +
+        '<label class="fila-check"><input type="checkbox" data-c="contraste"> Alto contraste (fondo negro)</label></div>' +
+      '<div class="ajuste"><span class="lbl">🔒 Control parental</span>' +
+        '<label class="fila-check"><input type="checkbox" data-c="pinActivo"> Pedir contraseña para los ajustes y las opciones del adulto</label>' +
+        '<label class="fila-check"><input type="checkbox" data-c="pinSalir"> Pedir contraseña también para salir del juego («Volver»)</label>' +
+        '<div class="lbl" style="margin-top:.7rem">Cambiar la contraseña</div>' +
+        '<div class="pin-cambiar"><input type="password" inputmode="numeric" maxlength="4" autocomplete="off" aria-label="Nueva contraseña de 4 números" placeholder="••••" id="caa-pin-nuevo">' +
+        '<button class="btn btn-s" type="button" data-pin-guardar>Guardar</button></div>' +
+        '<p class="pin-msg" id="caa-pin-msg"></p></div>' +
+      '<div class="ajuste"><span class="lbl">Pictogramas</span>' +
+        '<button class="btn btn-s" data-elegir style="width:100%">✏️ Elegir otros pictogramas</button>' +
+        '<p class="ayuda">Toca cualquier pictograma para ver todas las opciones de ARASAAC y quedarte con la que más os guste. Se recuerda en todos los juegos de este dispositivo.</p></div>' +
+      '<div id="caa-aj-extra"></div>' +
+      '<button class="btn btn-p" style="width:100%;margin-top:.5rem" data-cerrar>Listo</button>' +
+      '</div>';
+    document.body.appendChild(m);
+    if (typeof extra === 'function') extra(m.querySelector('#caa-aj-extra'));
+
+    var AYUDA = {
+      tactil: 'Se toca directamente la opción en la pantalla o se hace clic con el ratón.',
+      barrido: 'Las opciones se iluminan una a una. Para elegir: pulsador conectado como ESPACIO o ENTER, o tocar en cualquier parte de la pantalla.',
+      pasos: 'ESPACIO pasa a la siguiente opción y ENTER la elige. Ideal con dos pulsadores.',
+      mirada: 'Para lector ocular o ratón de cabeza: mantener la mirada (el puntero) sobre una opción la elige. Se rellena un anillo mientras se mira. Para volver a elegir la misma, hay que apartar la mirada. Si tu lector ocular ya hace clic por sí solo, usa «Táctil / ratón».'
+    };
+    function pintar() {
+      m.querySelectorAll('.seg[data-k] button').forEach(function (b) { b.setAttribute('aria-pressed', aj[b.parentNode.dataset.k] === b.dataset.v ? 'true' : 'false'); });
+      m.querySelectorAll('[data-c]').forEach(function (c) { c.checked = !!aj[c.dataset.c]; });
+      var vel = m.querySelector('#caa-vel');
+      if (vel) { vel.value = aj.velocidad; m.querySelector('#caa-vel-v').textContent = (aj.velocidad / 1000).toFixed(1) + ' s'; m.querySelector('#caa-aj-vel').hidden = aj.acceso !== 'barrido'; }
+      var mr = m.querySelector('#caa-mir'); if (mr) { mr.value = aj.permanencia; m.querySelector('#caa-mir-v').textContent = (aj.permanencia / 1000).toFixed(1) + ' s'; m.querySelector('#caa-aj-mir').hidden = aj.acceso !== 'mirada'; }
+      var ay = m.querySelector('#caa-ayuda-acceso'); if (ay) ay.textContent = AYUDA[aj.acceso];
+      m.querySelector('#caa-voz-vel').value = aj.vozVel; m.querySelector('#caa-voz-tono').value = aj.vozTono;
+      if (pintarVoces) pintarVoces();
+    }
+    m.addEventListener('click', function (e) {
+      var b = e.target.closest('.seg[data-k] button');
+      if (b) { cambiar(b.parentNode.dataset.k, b.dataset.v); pintar(); }
+      if (e.target === m || e.target.closest('.cerrar') || e.target.closest('[data-cerrar]')) cerrar();
+      if (e.target.closest('[data-elegir]')) { cerrar(); activarElegir(true); }
+      if (e.target.closest('[data-probar]')) hablar('Hola. Quiero más, otra vez', true);
+      if (e.target.closest('[data-pin-guardar]')) {
+        var nv = m.querySelector('#caa-pin-nuevo'), msg = m.querySelector('#caa-pin-msg');
+        if (/^\d{4}$/.test(nv.value)) { guardar('caa-pin', nv.value); nv.value = ''; msg.style.color = '#1F7A4A'; msg.textContent = '✔ Contraseña cambiada. Apúntala en un sitio seguro.'; }
+        else { msg.style.color = '#C4372B'; msg.textContent = 'Tienen que ser 4 números.'; }
+      }
+    });
+    pintarVoces = function () {
+      var sel = m.querySelector('#caa-voz-sel'); if (!sel || !('speechSynthesis' in window)) return;
+      var vs = vocesEs();
+      if (!vs.length) { sel.innerHTML = '<option>No hay voces en español en este dispositivo</option>'; sel.disabled = true; return; }
+      sel.disabled = false;
+      var auto = voz && !aj.vozNombre ? ' (' + voz.name + ')' : '';
+      sel.innerHTML = '<option value="">Automática: femenina si hay' + esc(auto) + '</option>' + vs.map(function (v) {
+        var g = generoVoz(v);
+        return '<option value="' + esc(v.name) + '"' + (v.name === aj.vozNombre ? ' selected' : '') + '>' + (g === 'f' ? '♀ ' : g === 'm' ? '♂ ' : '') + esc(v.name) + ' · ' + esc(v.lang) + '</option>';
+      }).join('');
+    };
+    m.addEventListener('change', function (e) {
+      if (e.target.id === 'caa-voz-sel') { cambiar('vozNombre', e.target.value); elegirVoz(); hablar('Hola. Quiero más, otra vez', true); return; }
+      if (e.target.dataset.c) {
+        cambiar(e.target.dataset.c, e.target.checked); pintar();
+        if (e.target.dataset.c === 'pinActivo' && e.target.checked) {
+          var pm = m.querySelector('#caa-pin-msg'); pm.style.color = '#1F5249';
+          pm.textContent = '🔒 Activado. La contraseña es ' + (leer('caa-pin') ? 'la que guardaste' : '1234') + '. Puedes cambiarla aquí abajo.';
+        }
+      }
+    });
+    m.addEventListener('input', function (e) {
+      if (e.target.id === 'caa-vel') { cambiar('velocidad', +e.target.value); pintar(); }
+      if (e.target.id === 'caa-mir') { cambiar('permanencia', +e.target.value); pintar(); }
+      if (e.target.id === 'caa-voz-vel') cambiar('vozVel', +e.target.value);
+      if (e.target.id === 'caa-voz-tono') cambiar('vozTono', +e.target.value);
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && m.classList.contains('abierto')) cerrar(); });
+    var previo = null;
+    function abrir() { previo = document.activeElement; pintar(); m.classList.add('abierto'); m.querySelector('.cerrar').focus(); }
+    function cerrar() { m.classList.remove('abierto'); if (previo) previo.focus(); api_scan.reiniciar(); }
+    return { abrir: abrir, cerrar: cerrar };
+  }
+
+  /* ── Inicio ── */
+  var opciones = {}, volverInterno = null;
+  function alVolver(dentro, atras) { volverInterno = { dentro: dentro, atras: atras }; }
+  function entrar() { try { if (!(history.state && history.state.caaSub)) history.pushState({ caaSub: 1 }, ''); } catch (e) {} }
+  function init(o) {
+    o = o || {}; opciones = o;
+    var barra = document.createElement('header');
+    barra.className = 'caa-barra';
+    barra.innerHTML =
+      '<a class="volver" href="' + (o.volver || '../caa.html#juegos') + '" aria-label="Volver">← <span>Volver</span></a>' +
+      '<h1>' + esc(o.titulo || document.title) + '</h1>' +
+      '<div class="grupo-barra">' +
+        (o.letra !== false ? '<div class="caa-letra" role="group" aria-label="Tipo de letra">' +
+          '<button type="button" class="may" data-l="mayus" aria-label="Letra mayúscula" title="MAYÚSCULAS">Aa</button>' +
+          '<button type="button" class="min" data-l="minus" aria-label="Letra minúscula" title="minúsculas">aa</button></div>' : '') +
+        '<button type="button" class="btn-icono btn-fs"></button>' +
+        '<button type="button" class="btn-ajustes" aria-label="Ajustes (adulto)" title="Ajustes (adulto)">⚙️</button>' +
+      '</div>';
+    document.body.insertBefore(barra, document.body.firstChild);
+
+    var marca = document.createElement('div');
+    marca.className = 'caa-marca'; marca.textContent = '© Creado por Inma Merino Rus';
+    document.body.appendChild(marca);
+
+    scan.activo = o.barrido !== false;
+    var panel = construirAjustes(o.ajustesExtra, scan.activo);
+    barra.querySelector('.btn-ajustes').addEventListener('click', function () { pedirPin(panel.abrir, 'Los ajustes son para el adulto.'); });
+    barra.querySelectorAll('.caa-letra button').forEach(function (b) { b.addEventListener('click', function () { ponerLetra(b.dataset.l); }); });
+    barra.querySelector('.btn-fs').addEventListener('click', pantallaCompleta);
+    barra.querySelector('.volver').addEventListener('click', function (e) {
+      // Dentro de una pantalla del juego, «Volver» regresa al menú del juego; desde el menú, a la lista de juegos
+      var interno = volverInterno && volverInterno.dentro();
+      if (!interno && !aj.pinSalir) return;
+      e.preventDefault(); var href = this.href;
+      var ir = interno ? function () { if (history.state && history.state.caaSub) history.back(); else volverInterno.atras(); }
+                       : function () { location.href = href; };
+      if (aj.pinSalir) pedirPin(ir, interno ? 'Para volver al menú del juego hace falta la contraseña.' : 'Para salir del juego hace falta la contraseña.');
+      else ir();
+    });
+    // Botón «atrás» del móvil o del navegador: también vuelve al menú del juego
+    window.addEventListener('popstate', function () { if (volverInterno && volverInterno.dentro()) volverInterno.atras(); });
+    CAA.abrirAjustes = function () { pedirPin(panel.abrir); };
+    aplicarLetra(); iconoPantalla(); aplicar();
+    if (o.bienvenida !== false) bienvenida();
+  }
+
+  window.CAA = {
+    init: init, hablar: hablar, celda: celda, ponerPicto: ponerPicto, pictoId: pictoId, pictoUrl: pictoUrl,
+    elegirPicto: abrirSelector, modoElegir: activarElegir,
+    sonido: sonido, fiesta: fiesta, scan: api_scan, esc: esc, leer: leer, guardar: guardar,
+    get ajustes() { return aj; },
+    get letra() { return letra; },
+    alCambiarLetra: function (f) { oyentesLetra.push(f); },
+    pedirPin: pedirPin, pantallaCompleta: pantallaCompleta,
+    alCambiar: function (f) { oyentes.push(f); },
+    alVolver: alVolver, entrar: entrar
+  };
+})();
+
+</script>
+<script>
+CAA.init({ titulo: 'El cuentacuentos', horizontal: true });
+
+/* ════════════════════════════════════════════════════════════════
+   CUENTOS
+   - paginas: [ 'emoji', 'texto' ]
+   - {palabra} lleva pictograma (también en «Solo palabras clave»).
+     {Leo|gato} muestra «Leo» con el pictograma de «gato».
+   - [frase entre corchetes] = TURNO DEL NIÑO: el cuento se para y
+     aparece un botón grande para que el niño «diga» la frase.
+   - vocab: 8 palabras del cuento (abajo a la derecha)
+       k = persona | accion | cosa | describe | social | no | pregunta | lugar
+   - preguntas (opcional): { p: 'pregunta', ops: [celdas], ok: nº de la buena (empieza en 0) }
+   Versiones propias y adaptadas, sin escenas de miedo fuerte.
+   ════════════════════════════════════════════════════════════════ */
+var POPULARES = [
+  { titulo: 'Los tres cerditos', color: '#FFE9C7', portada: '🐷', resumen: 'El lobo sopla y sopla… ¿qué casa aguantará?',
+    vocab: [
+      { t: 'cerdito', b: 'cerdo', e: '🐷', k: 'persona' }, { t: 'lobo', e: '🐺', k: 'persona' }, { t: 'casa', e: '🏠', k: 'cosa' }, { t: 'soplar', e: '💨', k: 'accion' },
+      { t: 'caer', e: '💥', k: 'accion' }, { t: 'paja', e: '🌾', k: 'cosa' }, { t: 'madera', e: '🪵', k: 'cosa' }, { t: 'ladrillo', e: '🧱', k: 'cosa' }
+    ],
+    paginas: [
+      ['🐷', 'Había una vez tres {cerditos|cerdo}. Cada uno hizo una {casa}.'],
+      ['🌾', 'El primer {cerdito|cerdo} hizo una {casa} de {paja}.'],
+      ['🐺', 'Llegó el {lobo}: «Cerdito, cerdito, ¡déjame {entrar}!». Y el cerdito dijo: [¡{No}, no y no!]'],
+      ['💨', 'Y el lobo {sopló|soplar}, y sopló… ¡y la {casa} de {paja} se {cayó|caer}!'],
+      ['🪵', 'El segundo {cerdito|cerdo} hizo una {casa} de {madera}.'],
+      ['🐺', 'Llegó el {lobo}: «Cerdito, cerdito, ¡déjame {entrar}!». Y el cerdito dijo: [¡{No}, no y no!]'],
+      ['💨', 'Y el lobo {sopló|soplar}, y sopló… ¡y la {casa} de {madera} se {cayó|caer}!'],
+      ['🧱', 'El tercer {cerdito|cerdo} hizo una {casa} de {ladrillos|ladrillo}.'],
+      ['🐺', 'Llegó el {lobo}: «Cerdito, cerdito, ¡déjame {entrar}!». Y el cerdito dijo: [¡{No}, no y no!]'],
+      ['💨', 'Y el lobo {sopló|soplar}, y sopló, y sopló… ¡pero la {casa} {no} se cayó!'],
+      ['🏃', 'El {lobo} se fue {corriendo|correr}. Y los tres cerditos, muy {contentos|contento}, se pusieron a {bailar}. {Fin}.']
+    ],
+    preguntas: [
+      { p: '¿Quién soplaba?', ops: [{ t: 'lobo', e: '🐺' }, { t: 'cerdito', b: 'cerdo', e: '🐷' }, { t: 'vaca', e: '🐮' }], ok: 0 },
+      { p: '¿Qué casa no se cayó?', ops: [{ t: 'paja', e: '🌾' }, { t: 'madera', e: '🪵' }, { t: 'ladrillo', e: '🧱' }], ok: 2 },
+      { p: '¿Qué decía el cerdito?', ops: [{ t: 'sí', e: '✅' }, { t: 'no', e: '🚫' }], ok: 1 }
+    ] },
+
+  { titulo: 'Caperucita Roja', color: '#FDE2E2', portada: '👧', resumen: 'Caperucita lleva una cesta a su abuelita… pero en el bosque hay un lobo.',
+    vocab: [
+      { t: 'niña', e: '👧', k: 'persona' }, { t: 'abuela', e: '👵', k: 'persona' }, { t: 'lobo', e: '🐺', k: 'persona' }, { t: 'cazador', e: '🧔', k: 'persona' },
+      { t: 'cesta', e: '🧺', k: 'cosa' }, { t: 'bosque', e: '🌳', k: 'lugar' }, { t: 'grande', e: '🐘', k: 'describe' }, { t: 'correr', e: '🏃', k: 'accion' }
+    ],
+    paginas: [
+      ['👧', 'Había una vez una {niña} con una capa {roja}. Todos la llamaban {Caperucita|niña}.'],
+      ['🧺', 'Su {mamá} le dio una {cesta} con {pasteles|pastel} para la {abuelita|abuela}.'],
+      ['🌳', 'Caperucita fue por el {bosque}. Y allí se encontró al {lobo}.'],
+      ['🐺', 'El {lobo} corrió por otro camino y llegó antes a la {casa} de la abuelita.'],
+      ['🚪', 'El lobo {escondió|esconder} a la abuelita en el armario. Se puso su gorro y se metió en la {cama}.'],
+      ['👀', 'Llegó Caperucita y dijo: [Abuelita, ¡qué {ojos|ojo} tan {grandes|grande} tienes!] «Son para {verte|ver} mejor».'],
+      ['👂', 'Caperucita dijo: [Abuelita, ¡qué {orejas|oreja} tan {grandes|grande} tienes!] «Son para {oírte|oír} mejor».'],
+      ['👄', 'Caperucita dijo: [Abuelita, ¡qué {boca} tan {grande} tienes!] «¡Es para {comerte|comer} mejor!».'],
+      ['🏃', '¡Caperucita {gritó|gritar} y {corrió|correr}! Un {cazador} la oyó y vino a {ayudar}.'],
+      ['🌲', 'El {lobo} se asustó y se fue corriendo al {bosque}. ¡Y nunca más volvió!'],
+      ['🥧', 'La abuelita salió del armario. Y todos {comieron|comer} pasteles, muy {contentos|contento}. {Fin}.']
+    ],
+    preguntas: [
+      { p: '¿De qué color es la capa?', ops: [{ t: 'azul', e: '🔵' }, { t: 'rojo', e: '🔴' }, { t: 'verde', e: '🟢' }], ok: 1 },
+      { p: '¿Quién estaba en la cama?', ops: [{ t: 'lobo', e: '🐺' }, { t: 'niña', e: '👧' }, { t: 'cazador', e: '🧔' }], ok: 0 },
+      { p: '¿Qué llevaba Caperucita?', ops: [{ t: 'pelota', e: '⚽' }, { t: 'cesta', e: '🧺' }, { t: 'libro', e: '📕' }], ok: 1 }
+    ] },
+
+  { titulo: 'El lobo y los siete cabritillos', color: '#E8F5E0', portada: '🐐', resumen: 'Mamá cabra sale de casa. ¿Abrirán la puerta los cabritillos?',
+    vocab: [
+      { t: 'cabra', e: '🐐', k: 'persona' }, { t: 'mamá', e: '👩', k: 'persona' }, { t: 'lobo', e: '🐺', k: 'persona' }, { t: 'puerta', e: '🚪', k: 'cosa' },
+      { t: 'abrir', e: '🔓', k: 'accion' }, { t: 'pata', e: '🐾', k: 'cosa' }, { t: 'esconder', b: 'esconderse', e: '🙈', k: 'accion' }, { t: 'reloj', e: '🕰️', k: 'cosa' }
+    ],
+    paginas: [
+      ['🐐', 'Mamá {cabra} tenía siete {cabritillos|cabra}.'],
+      ['🚪', 'Un día les dijo: «Me voy al {mercado}. ¡No {abráis|abrir} la {puerta} a nadie!».'],
+      ['🐺', 'Llegó el {lobo}: «¡{Abridme|abrir}, soy vuestra {mamá}!». Pero tenía la voz muy fea. Y los cabritillos dijeron: [¡{No}, no abrimos!]'],
+      ['🐾', 'El lobo volvió y metió la {pata} por debajo de la puerta. Era una pata {negra}. Y los cabritillos dijeron: [¡{No}, no abrimos!]'],
+      ['🍞', 'El lobo se pintó la pata de {harina}. ¡Ahora era {blanca|blanco}! Y los cabritillos… ¡{abrieron|abrir} la puerta!'],
+      ['🙈', '¡Era el {lobo}! Los cabritillos se {escondieron|esconder}: debajo de la {mesa}, en la {cama}, en el {reloj}…'],
+      ['🕰️', 'El lobo no los {encontró|encontrar} y se fue. ¡El más pequeño estaba dentro del {reloj}!'],
+      ['🐐', 'Volvió mamá cabra y los {llamó|llamar} uno a uno. ¡Uno, dos, tres, cuatro, cinco, seis y siete!'],
+      ['🤗', 'Mamá les dio un {abrazo} muy fuerte. Y nunca más abrieron la puerta al lobo. {Fin}.']
+    ],
+    preguntas: [
+      { p: '¿Dónde se escondió el más pequeño?', ops: [{ t: 'reloj', e: '🕰️' }, { t: 'cama', e: '🛏️' }, { t: 'mesa', e: '🪑' }], ok: 0 },
+      { p: '¿Quién llamaba a la puerta?', ops: [{ t: 'lobo', e: '🐺' }, { t: 'gato', e: '🐱' }, { t: 'pato', e: '🦆' }], ok: 0 }
+    ] },
+
+  { titulo: 'La ratita presumida', color: '#FFF3D6', portada: '🐭', resumen: 'La ratita se pone un lazo y todos quieren casarse con ella.',
+    vocab: [
+      { t: 'ratón', e: '🐭', k: 'persona' }, { t: 'lazo', e: '🎀', k: 'cosa' }, { t: 'gallo', e: '🐓', k: 'persona' }, { t: 'perro', e: '🐶', k: 'persona' },
+      { t: 'gato', e: '🐱', k: 'persona' }, { t: 'noche', e: '🌙', k: 'describe' }, { t: 'barrer', e: '🧹', k: 'accion' }, { t: 'dormir', e: '😴', k: 'accion' }
+    ],
+    paginas: [
+      ['🧹', 'Había una vez una {ratita|ratón} que {barría|barrer} su casa. ¡Y se encontró una {moneda}!'],
+      ['🎀', 'Con la moneda se compró un {lazo} rojo. Se lo puso en la {cola} y se sentó en la puerta.'],
+      ['🐓', 'Pasó el {gallo}: «Ratita, ¿te quieres {casar|casarse} conmigo?». «¿Y por la {noche}, qué harás?». «¡Quiquiriquí!». [¡Ay, {no}, que me despertarás!]'],
+      ['🐶', 'Pasó el {perro}: «Ratita, ¿te quieres casar conmigo?». «¿Y por la {noche}, qué harás?». «¡Guau, guau!». [¡Ay, {no}, que me despertarás!]'],
+      ['🐷', 'Pasó el {cerdo}: «Ratita, ¿te quieres casar conmigo?». «¿Y por la {noche}, qué harás?». «¡Oinc, oinc!». [¡Ay, {no}, que me despertarás!]'],
+      ['🐱', 'Pasó el {gato}: «Ratita, ¿te quieres casar conmigo?». «¿Y por la {noche}, qué harás?». «Dormir y {callar|silencio}». ¡Y la ratita dijo que sí!'],
+      ['😼', 'Pero el gato quería {comerse|comer} a la ratita. ¡Abrió la boca muy grande!'],
+      ['🐭', '¡Llegó el {ratón|ratón} Pérez! Le dio un {pisotón|pisar} al gato en la {cola}, y el gato se fue corriendo.'],
+      ['💒', 'La ratita se {casó|casarse} con el ratón Pérez. Y por la noche… ¡los dos a {dormir}! {Fin}.']
+    ],
+    preguntas: [
+      { p: '¿Qué se compró la ratita?', ops: [{ t: 'lazo', e: '🎀' }, { t: 'zapato', e: '👞' }, { t: 'helado', e: '🍦' }], ok: 0 },
+      { p: '¿Quién hacía «guau, guau»?', ops: [{ t: 'gallo', e: '🐓' }, { t: 'perro', e: '🐶' }, { t: 'cerdo', e: '🐷' }], ok: 1 },
+      { p: '¿Con quién se casó?', ops: [{ t: 'gato', e: '🐱' }, { t: 'ratón', e: '🐭' }, { t: 'perro', e: '🐶' }], ok: 1 }
+    ] },
+
+  { titulo: 'El flautista de Hamelín', color: '#E6E8FF', portada: '🎶', resumen: 'Un pueblo lleno de ratas y un músico con una flauta mágica.',
+    vocab: [
+      { t: 'rata', e: '🐀', k: 'persona' }, { t: 'flauta', e: '🎶', k: 'cosa' }, { t: 'pueblo', e: '🏘️', k: 'lugar' }, { t: 'niños', b: 'niño', e: '🧒', k: 'persona' },
+      { t: 'tocar', e: '🎵', k: 'accion' }, { t: 'río', e: '🌊', k: 'lugar' }, { t: 'dinero', e: '💰', k: 'cosa' }, { t: 'bailar', e: '💃', k: 'accion' }
+    ],
+    paginas: [
+      ['🏘️', 'En el {pueblo} de Hamelín había muchas, muchas {ratas|rata}. ¡Estaban por todas partes!'],
+      ['🐀', 'Las ratas se {comían|comer} el {pan} y el {queso}. ¡La gente estaba muy {enfadada|enfadado}!'],
+      ['🎶', 'Un día llegó un {músico} con una {flauta}. Dijo: «Yo me llevo las ratas, si me dais {dinero}».'],
+      ['🎵', 'El flautista empezó a {tocar}: [¡Tiruri, tiruri, tiruri!]'],
+      ['🐀', 'Todas las {ratas|rata} salieron de las casas y lo {siguieron|seguir}, en fila.'],
+      ['🌊', 'El flautista las llevó hasta el {río}. ¡Y las ratas se fueron {nadando|nadar} muy lejos!'],
+      ['💰', 'Pero el {alcalde} no le quiso dar el {dinero}. ¡El flautista se puso muy {triste}!'],
+      ['🧒', 'Volvió a {tocar}: [¡Tiruri, tiruri, tiruri!] Y todos los {niños|niño} salieron a {bailar} detrás de él.'],
+      ['😟', 'Los {papás|padres} buscaban a los niños. El alcalde dijo: «¡Perdón! Aquí tienes tu dinero».'],
+      ['🎉', 'Los niños volvieron bailando a casa. Y en Hamelín hicieron una gran {fiesta}. {Fin}.']
+    ],
+    preguntas: [
+      { p: '¿Qué tocaba el flautista?', ops: [{ t: 'tambor', e: '🥁' }, { t: 'flauta', e: '🎶' }, { t: 'guitarra', e: '🎸' }], ok: 1 },
+      { p: '¿Qué animales había en el pueblo?', ops: [{ t: 'rata', e: '🐀' }, { t: 'pato', e: '🦆' }, { t: 'vaca', e: '🐮' }], ok: 0 }
+    ] },
+
+  { titulo: 'El cuento de la lechera', color: '#F0F7FF', portada: '🥛', resumen: 'Una niña va al mercado a vender leche… y se pone a soñar.',
+    vocab: [
+      { t: 'leche', e: '🥛', k: 'cosa' }, { t: 'cántaro', b: 'jarra', e: '🏺', k: 'cosa' }, { t: 'huevo', e: '🥚', k: 'cosa' }, { t: 'pollito', b: 'pollo', e: '🐣', k: 'persona' },
+      { t: 'cerdo', e: '🐷', k: 'persona' }, { t: 'vaca', e: '🐮', k: 'persona' }, { t: 'saltar', e: '🤸', k: 'accion' }, { t: 'romper', e: '💥', k: 'accion' }
+    ],
+    paginas: [
+      ['👧', 'Había una vez una {niña} que llevaba un {cántaro|jarra} de {leche} en la cabeza.'],
+      ['🏪', 'Iba al {mercado} a {vender} la leche. Y por el camino, empezó a {soñar}.'],
+      ['🥚', '«Con el {dinero} compraré {huevos|huevo}». [¡Qué bien, qué bien!]'],
+      ['🐣', '«De los huevos saldrán {pollitos|pollo}». [¡Qué bien, qué bien!]'],
+      ['🐷', '«Venderé los pollitos y compraré un {cerdo}». [¡Qué bien, qué bien!]'],
+      ['🐮', '«Venderé el cerdo y compraré una {vaca}. ¡Y la vaca tendrá un {ternero}!». [¡Qué bien, qué bien!]'],
+      ['🤸', 'La niña estaba tan {contenta} que dio un {salto|saltar}…'],
+      ['💥', '¡Y el cántaro se {cayó|caer} y se {rompió|romper}! Toda la leche quedó en el {suelo}.'],
+      ['😢', 'Sin leche no había dinero. Ni huevos, ni pollitos, ni cerdo, ni vaca. [¡Oh, {no}!]'],
+      ['💡', 'La niña aprendió que primero hay que {hacer} las cosas, y luego soñar. {Fin}.']
+    ],
+    preguntas: [
+      { p: '¿Qué llevaba la niña en la cabeza?', ops: [{ t: 'leche', e: '🥛' }, { t: 'sombrero', e: '👒' }, { t: 'pan', e: '🍞' }], ok: 0 },
+      { p: '¿Qué pasó con el cántaro?', ops: [{ t: 'volar', e: '🕊️' }, { t: 'romper', e: '💥' }, { t: 'dormir', e: '😴' }], ok: 1 }
+    ] },
+
+  { titulo: 'El gato con botas', color: '#FFF0E0', portada: '🐈', resumen: 'Un gato muy listo, con unas botas, ayuda a su amo a tener suerte.',
+    vocab: [
+      { t: 'gato', e: '🐈', k: 'persona' }, { t: 'botas', b: 'bota', e: '👢', k: 'cosa' }, { t: 'rey', e: '🤴', k: 'persona' }, { t: 'princesa', e: '👸', k: 'persona' },
+      { t: 'ogro', e: '👹', k: 'persona' }, { t: 'castillo', e: '🏰', k: 'lugar' }, { t: 'ratón', e: '🐭', k: 'persona' }, { t: 'listo', e: '💡', k: 'describe' }
+    ],
+    paginas: [
+      ['👦', 'Un {chico} muy {pobre} solo tenía un {gato}.'],
+      ['👢', 'El gato le dijo: «Dame unas {botas|bota} y un saco, y verás qué {suerte}».'],
+      ['🤴', 'El gato llevó {regalos|regalo} al {rey}: «Son del marqués de Carabás». ¡Así llamaba a su amo!'],
+      ['👸', 'Un día pasaron el rey y la {princesa} en su carroza. El gato le dijo al chico: «¡Métete en el {río}!».'],
+      ['🌾', 'El gato corrió delante y le dijo a la gente de los campos: «Si pasa el rey, decid…». [¡Todo esto es del marqués de Carabás!]'],
+      ['🚜', 'Pasó el rey y preguntó: «¿De quién son estos {campos|campo}?». Y la gente dijo: [¡Todo esto es del marqués de Carabás!]'],
+      ['🏰', 'El gato llegó al {castillo} de un {ogro}. «¿Es verdad que te puedes convertir en lo que quieras?».'],
+      ['🦁', '¡El ogro se convirtió en un {león}! «¿Y en algo muy pequeño, como un {ratón}?».'],
+      ['🐭', '¡El ogro se convirtió en ratón! Y el gato… ¡ñam! Se lo {comió|comer}. ¡El castillo era suyo!'],
+      ['💒', 'El chico se {casó|casarse} con la princesa. Y el gato vivió feliz con sus {botas|bota}. {Fin}.']
+    ],
+    preguntas: [
+      { p: '¿Qué le pidió el gato al chico?', ops: [{ t: 'botas', b: 'bota', e: '👢' }, { t: 'pelota', e: '⚽' }, { t: 'gorro', e: '🧢' }], ok: 0 },
+      { p: '¿En qué se convirtió el ogro al final?', ops: [{ t: 'león', e: '🦁' }, { t: 'ratón', e: '🐭' }, { t: 'pájaro', e: '🐦' }], ok: 1 }
+    ] },
+
+  { titulo: 'La cigarra y la hormiga', color: '#FFF8D6', portada: '🐜', resumen: 'La hormiga trabaja todo el verano. La cigarra solo quiere cantar.',
+    vocab: [
+      { t: 'cigarra', e: '🦗', k: 'persona' }, { t: 'hormiga', e: '🐜', k: 'persona' }, { t: 'cantar', e: '🎤', k: 'accion' }, { t: 'trabajar', e: '💪', k: 'accion' },
+      { t: 'verano', e: '☀️', k: 'describe' }, { t: 'invierno', e: '❄️', k: 'describe' }, { t: 'comida', e: '🌾', k: 'cosa' }, { t: 'frío', e: '🥶', k: 'describe' }
+    ],
+    paginas: [
+      ['☀️', 'Era {verano}. Hacía mucho {calor}.'],
+      ['🦗', 'La {cigarra} se pasaba el día {cantando|cantar}: [¡La, la, la, la!]'],
+      ['🐜', 'La {hormiga} {trabajaba|trabajar} sin parar. Llevaba {comida} a su casa.'],
+      ['🦗', '«Hormiga, ¡ven a cantar conmigo!». «No puedo. Estoy guardando comida para el {invierno}».'],
+      ['🦗', 'Y la cigarra siguió cantando: [¡La, la, la, la!]'],
+      ['❄️', 'Llegó el {invierno}. Hacía mucho {frío} y había {nieve}.'],
+      ['🥶', 'La cigarra tenía frío y {hambre}. ¡No tenía nada que comer!'],
+      ['🚪', 'Llamó a casa de la hormiga: «Hormiga, ¿me {ayudas|ayudar}?».'],
+      ['🍲', 'La hormiga le dio comida y una manta. Y le dijo: «El próximo verano, ¡a trabajar un poco!».'],
+      ['🎶', 'Y desde entonces, la cigarra trabaja… ¡y luego canta! {Fin}.']
+    ],
+    preguntas: [
+      { p: '¿Quién cantaba?', ops: [{ t: 'cigarra', e: '🦗' }, { t: 'hormiga', e: '🐜' }], ok: 0 },
+      { p: '¿Qué hacía la hormiga?', ops: [{ t: 'dormir', e: '😴' }, { t: 'trabajar', e: '💪' }, { t: 'cantar', e: '🎤' }], ok: 1 },
+      { p: '¿Qué hacía en invierno?', ops: [{ t: 'calor', e: '☀️' }, { t: 'frío', e: '🥶' }], ok: 1 }
+    ] },
+
+  { titulo: 'La zorra y las uvas', color: '#EEE5FA', portada: '🦊', resumen: 'Una zorra con hambre ve unas uvas muy altas…',
+    vocab: [
+      { t: 'zorro', e: '🦊', k: 'persona' }, { t: 'uvas', b: 'uva', e: '🍇', k: 'cosa' }, { t: 'saltar', e: '🤸', k: 'accion' }, { t: 'arriba', e: '⬆️', k: 'lugar' },
+      { t: 'hambre', e: '😋', k: 'describe' }, { t: 'cansado', e: '😩', k: 'describe' }, { t: 'verde', e: '🟢', k: 'describe' }, { t: 'no puedo', b: 'no poder', e: '🙅', k: 'no' }
+    ],
+    paginas: [
+      ['🦊', 'Una {zorra|zorro} tenía mucha {hambre}.'],
+      ['🍇', 'Vio unas {uvas|uva} muy ricas. Pero estaban muy {arriba}.'],
+      ['🤸', 'La zorra {saltó|saltar}… [¡No llego!]'],
+      ['🤸', 'Saltó más {alto}… [¡No llego!]'],
+      ['🤸', 'Saltó con todas sus {fuerzas|fuerza}… [¡No llego!]'],
+      ['😩', 'La zorra estaba muy {cansada|cansado}. Y no tenía las uvas.'],
+      ['🙄', 'Se fue y dijo: «¡Bah! Esas uvas están {verdes|verde}. No me {gustan|gustar}».'],
+      ['💡', 'Pero las uvas no estaban verdes. ¡Es que no podía {alcanzarlas|alcanzar}! A veces decimos «no me gusta» cuando algo es {difícil}. {Fin}.']
+    ],
+    preguntas: [
+      { p: '¿Qué quería la zorra?', ops: [{ t: 'uvas', b: 'uva', e: '🍇' }, { t: 'queso', e: '🧀' }, { t: 'pan', e: '🍞' }], ok: 0 },
+      { p: '¿Llegó a las uvas?', ops: [{ t: 'sí', e: '✅' }, { t: 'no', e: '🚫' }], ok: 1 }
+    ] },
+
+  { titulo: 'La tortuga y la liebre', color: '#E3F4EC', portada: '🐢', resumen: 'Una carrera entre la liebre más rápida y la tortuga más lenta.',
+    vocab: [
+      { t: 'tortuga', e: '🐢', k: 'persona' }, { t: 'liebre', e: '🐇', k: 'persona' }, { t: 'carrera', e: '🏁', k: 'cosa' }, { t: 'rápido', e: '⚡', k: 'describe' },
+      { t: 'despacio', e: '🐌', k: 'describe' }, { t: 'dormir', e: '😴', k: 'accion' }, { t: 'ganar', e: '🏆', k: 'accion' }, { t: 'correr', e: '🏃', k: 'accion' }
+    ],
+    paginas: [
+      ['🐇', 'La {liebre} era muy {rápida|rápido}. Siempre se reía de la {tortuga}: «¡Qué lenta eres!».'],
+      ['🐢', 'La tortuga le dijo: «¿Hacemos una {carrera}?». La liebre se rio: «¡Te voy a {ganar}!».'],
+      ['🏁', 'Todos los animales vinieron a mirar. ¡Preparados, listos… {ya}!'],
+      ['⚡', 'La liebre salió {corriendo|correr} muy rápido. ¡Zas! Ya estaba muy lejos.'],
+      ['🐢', 'La tortuga iba {despacio}: [Despacito, despacito, ¡no paro!]'],
+      ['😴', 'La liebre pensó: «Voy muy bien. Me {echo|tumbarse} una siesta debajo de un {árbol}». Y se quedó {dormida|dormir}.'],
+      ['🐢', 'La tortuga pasó a su lado: [Despacito, despacito, ¡no paro!]'],
+      ['🐇', 'La liebre se despertó. ¡La tortuga estaba casi en la {meta}! Corrió y corrió…'],
+      ['🏆', '¡Pero la tortuga llegó antes! ¡La tortuga {ganó|ganar} la carrera! Todos {aplaudieron|aplaudir}.'],
+      ['💡', 'Despacito y sin parar, también se llega. {Fin}.']
+    ],
+    preguntas: [
+      { p: '¿Quién ganó la carrera?', ops: [{ t: 'liebre', e: '🐇' }, { t: 'tortuga', e: '🐢' }], ok: 1 },
+      { p: '¿Qué hizo la liebre en la carrera?', ops: [{ t: 'dormir', e: '😴' }, { t: 'comer', e: '🍽️' }, { t: 'nadar', e: '🏊' }], ok: 0 }
+    ] }
+];
+
+/* Cuentos cortos y repetitivos (los mismos de Lectura compartida) */
+var CORTOS = [
+  { titulo: '¡Más, más, más!', color: '#FFE9C7', portada: '🐱', resumen: 'Leo el gato siempre quiere más… hasta que está cansado.',
+    vocab: [
+      { t: 'gato', e: '🐱', k: 'cosa' }, { t: 'leche', e: '🥛', k: 'cosa' }, { t: 'pelota', e: '🧶', k: 'cosa' }, { t: 'cosquillas', e: '🤗', k: 'cosa' },
+      { t: 'mamá', e: '👩', k: 'persona' }, { t: 'jugar', e: '🎲', k: 'accion' }, { t: 'cansado', e: '😴', k: 'describe' }, { t: 'dormir', e: '💤', k: 'accion' }
+    ],
+    paginas: [
+      ['🐱', 'Este es {Leo|gato}. Leo es un {gato}.'],
+      ['🥛', 'Leo {bebe|beber} {leche}. ¿{Más}? [¡Más, más, más!]'],
+      ['🧶', 'Leo {juega|jugar} con la {pelota}. ¿{Más}? [¡Más, más, más!]'],
+      ['🤗', '{Mamá} le hace {cosquillas}. ¿{Más}? [¡Más, más, más!]'],
+      ['😴', 'Leo está {cansado}. ¿Más? ¡{No}! ¡{Ya}!'],
+      ['💤', 'Leo {duerme|dormir}. Buenas noches, Leo. {Fin}.']
+    ],
+    preguntas: [
+      { p: '¿Quién es Leo?', ops: [{ t: 'gato', e: '🐱' }, { t: 'perro', e: '🐶' }, { t: 'pato', e: '🦆' }], ok: 0 },
+      { p: '¿Qué hace Leo al final?', ops: [{ t: 'comer', e: '🍽️' }, { t: 'dormir', e: '💤' }, { t: 'jugar', e: '🎲' }], ok: 1 }
+    ] },
+  { titulo: '¿Dónde está Pato?', color: '#D4F0EC', portada: '🦆', resumen: 'Pato se ha escondido. ¿Lo buscamos?',
+    vocab: [
+      { t: 'pato', e: '🦆', k: 'cosa' }, { t: 'esconder', b: 'esconderse', e: '🙈', k: 'accion' }, { t: 'buscar', e: '🔍', k: 'accion' }, { t: 'caja', e: '📦', k: 'cosa' },
+      { t: 'cama', e: '🛏️', k: 'cosa' }, { t: 'bañera', e: '🛁', k: 'cosa' }, { t: 'árbol', e: '🌳', k: 'cosa' }, { t: 'piscina', e: '🏊', k: 'cosa' }
+    ],
+    paginas: [
+      ['🦆', '{Pato} se {esconde|esconderse}. ¿{Dónde} está?'],
+      ['📦', '¿Está en la {caja}? [¡{No}!]'],
+      ['🛏️', '¿Está en la {cama}? [¡{No}!]'],
+      ['🛁', '¿Está en la {bañera}? [¡{No}!]'],
+      ['🌳', '¿Está en el {árbol}? [¡{No}!]'],
+      ['🏊', '¿Está en la {piscina}? ¡{Sí}! ¡{Aquí} está Pato!'],
+      ['🔁', '¿Jugamos {otra vez}?']
+    ],
+    preguntas: [
+      { p: '¿Dónde estaba Pato?', ops: [{ t: 'cama', e: '🛏️' }, { t: 'piscina', e: '🏊' }, { t: 'caja', e: '📦' }], ok: 1 }
+    ] },
+  { titulo: 'Me gusta, no me gusta', color: '#FDE8EE', portada: '👧', resumen: 'Lola prueba comidas. Unas le encantan y otras… ¡puaj!',
+    vocab: [
+      { t: 'niña', e: '👧', k: 'persona' }, { t: 'fresa', e: '🍓', k: 'cosa' }, { t: 'limón', e: '🍋', k: 'cosa' }, { t: 'helado', e: '🍦', k: 'cosa' },
+      { t: 'brócoli', e: '🥦', k: 'cosa' }, { t: 'chocolate', e: '🍫', k: 'cosa' }, { t: 'rico', e: '😋', k: 'describe' }, { t: '¡puaj!', b: 'asco', e: '🤢', k: 'social', d: 'puaj' }
+    ],
+    paginas: [
+      ['👧', '{Lola|niña} tiene {hambre}.'],
+      ['🍓', '¿{Fresas|fresa}? [¡{Me gusta|gustar}!]'],
+      ['🍋', '¿{Limón}? ¡{No} me gusta! [¡Puaj!]'],
+      ['🍦', '¿{Helado}? [¡{Me gusta|gustar}!]'],
+      ['🥦', '¿{Brócoli}? ¡{No} me gusta! [¡Puaj!]'],
+      ['🍫', '¿{Chocolate}? ¡Me gusta {mucho}!'],
+      ['👉', 'Y a {ti|tú}, ¿{qué} te gusta?']
+    ] }
+];
+
+/* Núcleo para comentar: IGUAL y en el MISMO SITIO que en Lectura compartida */
+var NUCLEO = [
+  [{ t: 'sí', e: '✅', k: 'social' }, { t: 'no', e: '🚫', k: 'no' }, { t: 'me gusta', b: 'gustar', e: '👍', k: 'accion' },
+   { t: 'más', e: '➕', k: 'describe' }, { t: 'otra vez', e: '🔁', k: 'describe', accion: 'otra' }, { t: '¡oh!', b: 'sorpresa', e: '😮', k: 'social', d: 'oh' }],
+  [{ t: 'mirar', e: '👀', k: 'accion' }, { t: '¿qué?', b: 'qué', e: '❓', k: 'pregunta', d: 'qué' }, { t: '¿dónde?', b: 'dónde', e: '📍', k: 'pregunta', d: 'dónde' },
+   { t: 'aquí', e: '👇', k: 'lugar' }, { t: 'pasar página', b: 'pasar página', e: '📄', k: 'accion', accion: 'pasar' }, { t: 'fin', e: '🔚', k: 'no' }]
+];
+
+/* ════════════════ Opciones (se recuerdan en el dispositivo) ════════════════ */
+var OP_DEF = { pictos: 'clave', modo: 'natural', avance: 'pagina', turno: 'si', tablero: 'si', preguntas: 'no' };
+var op = Object.assign({}, OP_DEF, CAA.leer('caa-cuentacuentos-op') || {});
+function aplicarOp() {
+  var l = document.getElementById('lector');
+  l.classList.toggle('sin-picto', op.pictos === 'no');
+  l.classList.toggle('solo-clave', op.pictos === 'clave');
+  l.classList.toggle('sin-tablero', op.tablero === 'no');
+  [].forEach.call(document.querySelectorAll('#op-modal .seg'), function (s) {
+    [].forEach.call(s.querySelectorAll('button'), function (b) { b.setAttribute('aria-pressed', op[s.dataset.op] === b.dataset.v); });
+  });
+}
+[].forEach.call(document.querySelectorAll('#op-modal .seg button'), function (b) {
+  b.addEventListener('click', function () {
+    var k = b.parentNode.dataset.op, antes = op[k];
+    op[k] = b.dataset.v; CAA.guardar('caa-cuentacuentos-op', op); aplicarOp();
+    if (k === 'pictos' && antes !== op.pictos && libro) pintarPagina();
+  });
+});
+var opModal = document.getElementById('op-modal');
+function abrirOp() { pausar(); opModal.classList.add('abierto'); }
+function cerrarOp() { opModal.classList.remove('abierto'); CAA.scan.reiniciar(); }
+opModal.querySelector('.cerrar').onclick = cerrarOp;
+opModal.querySelector('[data-cerrar]').onclick = cerrarOp;
+opModal.addEventListener('click', function (e) { if (e.target === opModal) cerrarOp(); });
+document.getElementById('btn-op').onclick = abrirOp;
+document.getElementById('btn-op-bib').onclick = abrirOp;
+
+/* ════════════════ Voz con resaltado ════════════════ */
+var FEM = /m[oó]nica|paulina|marisol|luc[ií]a|elvira|helena|laura|sabina|dalia|isabel|carmen|ximena|elena|in[eé]s|mar[ií]a|google espa|female|mujer/i;
+function vozActual() {
+  if (!('speechSynthesis' in window)) return null;
+  var vs = speechSynthesis.getVoices().filter(function (v) { return /^es/i.test(v.lang); });
+  var n = CAA.ajustes.vozNombre;
+  return (n && vs.filter(function (v) { return v.name === n; })[0]) ||
+         vs.filter(function (v) { return v.lang === 'es-ES' && FEM.test(v.name); })[0] ||
+         vs.filter(function (v) { return FEM.test(v.name); })[0] ||
+         vs.filter(function (v) { return v.lang === 'es-ES'; })[0] || vs[0] || null;
+}
+function velocidad() { return CAA.ajustes.vozVel || 0.85; }
+
+/* Dice un texto y avisa de cada palabra (indice) mientras habla.
+   Si el navegador no avisa de las palabras (pasa con las voces de Google en Chrome),
+   el resaltado se calcula por tiempo. */
+function decir(texto, inicios, alPalabra) {
+  return new Promise(function (ok) {
+    if (!('speechSynthesis' in window)) { setTimeout(ok, 600); return; }
+    speechSynthesis.cancel();
+    var u = new SpeechSynthesisUtterance(texto), v = vozActual();
+    u.lang = v ? v.lang : 'es-ES'; if (v) u.voice = v;
+    u.rate = velocidad(); u.pitch = CAA.ajustes.vozTono || 1;
+    var hecho = false, hayLimites = false, reloj = null;
+    function fin() { if (hecho) return; hecho = true; clearTimeout(reloj); clearTimeout(seguro); ok(); }
+    function indicePorCaracter(c) { var i = 0; while (i + 1 < inicios.length && inicios[i + 1] <= c) i++; return i; }
+    u.onboundary = function (e) {
+      if (e.name && e.name !== 'word') return;
+      hayLimites = true; clearTimeout(reloj);
+      if (alPalabra) alPalabra(indicePorCaracter(e.charIndex));
+    };
+    u.onstart = function () {
+      if (!alPalabra) return;
+      alPalabra(0);
+      // Plan B: si en 450 ms no han llegado avisos de palabra, se marca por tiempo
+      reloj = setTimeout(function () { if (!hayLimites) porTiempo(1); }, 450);
+    };
+    function porTiempo(i) {
+      if (hecho || hayLimites || i >= inicios.length) return;
+      alPalabra(i);
+      var largo = (i + 1 < inicios.length ? inicios[i + 1] : texto.length) - inicios[i];
+      reloj = setTimeout(function () { porTiempo(i + 1); }, largo * 72 / velocidad());
+    }
+    // El primer paso ya consumió 450 ms de la palabra 0: el resto va a su ritmo
+    u.onend = fin; u.onerror = fin;
+    var seguro = setTimeout(fin, 2500 + texto.length * 120 / velocidad());
+    setTimeout(function () { speechSynthesis.speak(u); }, 40);
+  });
+}
+
+/* ════════════════ Texto del cuento → palabras y frases ════════════════ */
+function trocearTexto(txt) {
+  // Devuelve [{ pre, ver, busca, post, clave, turno }]; respeta {otra vez} y [frases de turno]
+  var out = [], i = 0, turno = false, cur = '', llave = 0;
+  function cerrar() { if (cur) { out.push(analizar(cur, turno)); cur = ''; } }
+  for (i = 0; i < txt.length; i++) {
+    var c = txt[i];
+    if (c === '{') llave++;
+    if (c === '}') llave--;
+    if (!llave && c === '[') { cerrar(); turno = true; continue; }
+    if (!llave && c === ']') { cerrar(); turno = false; continue; }
+    if (!llave && /\s/.test(c)) { cerrar(); continue; }
+    cur += c;
+  }
+  cerrar();
+  return out;
+}
+function analizar(tok, turno) {
+  var m = tok.match(/^([¿¡«"(]*)\{([^}|]+)(?:\|([^}]+))?\}(.*)$/);
+  if (m) return { pre: m[1], ver: m[2], busca: m[3] || m[2], post: m[4], clave: true, turno: turno };
+  var q = tok.match(/^([¿¡«"(]*)(.*?)([.,;:!?»")…]*)$/) || ['', '', tok, ''];
+  return { pre: q[1], ver: q[2], busca: q[2], post: q[3], clave: false, turno: turno };
+}
+function frases(pal) {
+  // Corta en frases para leer de una en una. Las frases de turno van aparte.
+  var fr = [], cur = null;
+  pal.forEach(function (p, i) {
+    if (!cur || cur.turno !== p.turno) { cur = { turno: p.turno, idx: [] }; fr.push(cur); }
+    cur.idx.push(i);
+    if (/[.!?…]/.test(p.post)) cur = null;
+  });
+  return fr;
+}
+function norm(w) { return String(w).toLowerCase().replace(/[¿?¡!.,;:«»"()…]/g, '').trim(); }
+
+/* ════════════════ Biblioteca ════════════════ */
+var libro = null, pag = 0, palabras = [], lista = [], fraseI = 0, sonando = false, turnoAbierto = false, vuelta = 0;
+
+function ponerIlus(el, v) {
+  el.innerHTML = '';
+  v = v || '📖';
+  if (v.indexOf('data:') === 0) { var i = new Image(); i.alt = ''; i.src = v; i.className = 'foto'; el.appendChild(i); }
+  else if (v.indexOf('picto:') === 0) {
+    var w = document.createElement('span'); w.textContent = '🖼️'; el.appendChild(w);
+    CAA.ponerPicto(w, { t: v.slice(6) });
+  }
+  else el.textContent = v;
+}
+function tarjeta(l, mio) {
+  var b = document.createElement('button'); b.type = 'button'; b.className = 'libro scan';
+  b.dataset.decir = l.titulo;
+  b.innerHTML = '<div class="portada" style="background:' + CAA.esc(l.color || '#E8E0F5') + '" aria-hidden="true"></div>' +
+    '<div class="info"><h3>' + CAA.esc(l.titulo) + '</h3><p>' + CAA.esc(l.resumen || '') + '</p>' +
+    (mio ? '<span class="chip">Creado en Lectura compartida</span>' : '') + '</div>';
+  ponerIlus(b.querySelector('.portada'), l.portada);
+  b.onclick = function () { abrirLibro(l); };
+  return b;
+}
+
+/* Cuentos hechos con el creador de Lectura compartida (mismo dispositivo y misma web) */
+function partirPunt(tok) { var m = tok.match(/^([\[¿¡«"(]*)(.*?)([.,;:!?»")\]…]*)$/); return m ? [m[1], m[2], m[3]] : ['', tok, '']; }
+function aLibro(c) {
+  return {
+    titulo: c.titulo || 'Sin título', color: c.color, portada: c.portada, resumen: c.resumen || '',
+    vocab: (c.vocab || []).filter(function (v) { return v.t; }).map(function (v) { return { t: v.t, e: '', k: v.k || 'cosa' }; }),
+    paginas: (c.paginas || []).filter(function (p) { return (p.texto || '').trim(); }).map(function (p) {
+      var txt = p.texto.replace(/[{}|]/g, '').split(/\s+/).map(function (tok) {
+        var q = partirPunt(tok);
+        return q[1] && (p.claves || []).indexOf(norm(q[1])) >= 0 ? q[0] + '{' + q[1] + '}' + q[2] : tok;
+      }).join(' ');
+      return [p.ilus || '📖', txt];
+    })
+  };
+}
+
+function pintarBiblioteca() {
+  var c = document.getElementById('libros'); c.innerHTML = '';
+  POPULARES.forEach(function (l) { c.appendChild(tarjeta(l)); });
+  var k = document.getElementById('cortos'); k.innerHTML = '';
+  CORTOS.forEach(function (l) { k.appendChild(tarjeta(l)); });
+  var m = document.getElementById('mis-libros'); m.innerHTML = '';
+  var mis = CAA.leer('caa-mis-cuentos') || [];
+  mis.forEach(function (x) { try { m.appendChild(tarjeta(aLibro(x), true)); } catch (e) {} });
+  if (!mis.length) {
+    m.innerHTML = '<div class="aviso-mis">Aquí aparecerán los cuentos que crees en <a href="lectura_compartida.html">Lectura compartida → ✏️ Crear un cuento</a>, con tus fotos y tus palabras. Pon una frase entre [corchetes] y será el <b>turno del niño</b>.</div>';
+  }
+  CAA.scan.reiniciar();
+}
+
+/* ════════════════ Lector ════════════════ */
+var $ = function (id) { return document.getElementById(id); };
+
+function abrirLibro(l) {
+  libro = l; pag = 0;
+  $('biblioteca').hidden = true; $('lector').hidden = false;
+  CAA.entrar();
+  pintarTablero(); pintarPagina();
+  window.scrollTo(0, 0);
+  setTimeout(play, 350);
+}
+function cerrarLibro() {
+  pausar(); libro = null;
+  $('lector').hidden = true; $('biblioteca').hidden = false;
+  pintarBiblioteca();
+}
+CAA.alVolver(function () { return !$('lector').hidden; }, cerrarLibro);
+
+function pintarPagina() {
+  pausar(); quitarTurno();
+  var total = libro.paginas.length, txt, ilus;
+  if (pag > total) { pintarFinal(); return; }
+  if (pag === 0) { ilus = libro.portada; txt = libro.titulo.replace(/[{}\[\]|]/g, ''); }
+  else { ilus = libro.paginas[pag - 1][0]; txt = libro.paginas[pag - 1][1]; }
+  $('ilus').hidden = false; ponerIlus($('ilus'), ilus);
+  palabras = trocearTexto(txt);
+  lista = frases(palabras); fraseI = 0;
+  var t = $('texto'); t.innerHTML = ''; t.className = 'texto frase-nino' + (pag === 0 ? ' portada-titulo' : '');
+  palabras.forEach(function (p, i) {
+    var s = document.createElement('span');
+    s.className = 'pw' + (p.turno ? ' turno' : '') + (p.clave ? '' : ' sin');
+    s.innerHTML = '<span class="pp" aria-hidden="true"></span><span class="pt">' + CAA.esc(p.pre + p.ver + p.post) + '</span>';
+    var conPicto = pag > 0 && p.ver && (op.pictos === 'todas' || (op.pictos === 'clave' && p.clave));
+    if (conPicto) { s.classList.remove('sin'); CAA.ponerPicto(s.querySelector('.pp'), { t: p.ver, b: p.busca }); }
+    s.onclick = function () { pausar(); fraseI = fraseDe(i); marcar(i); CAA.hablar(p.ver, true); };
+    t.appendChild(s);
+  });
+  $('num').textContent = pag === 0 ? '' : pag + ' / ' + total;
+  $('b-prev').disabled = pag === 0;
+  estadoBotones();
+  CAA.scan.reiniciar();
+}
+function fraseDe(i) { for (var f = 0; f < lista.length; f++) if (lista[f].idx.indexOf(i) >= 0) return f; return 0; }
+
+function marcar(i) {
+  [].forEach.call(document.querySelectorAll('#texto .pw'), function (s, j) { s.classList.toggle('leyendo', j === i); });
+  if (i != null && palabras[i]) eco(palabras[i]);
+}
+function marcarFrase(f) {
+  var idx = f != null && lista[f] ? lista[f].idx : [];
+  [].forEach.call(document.querySelectorAll('#texto .pw'), function (s, j) { s.classList.toggle('frase-activa', idx.indexOf(j) >= 0); });
+}
+/* Si la voz dice una palabra del tablero, su casilla se ilumina (modelado automático) */
+function eco(p) {
+  if (op.tablero === 'no') return;
+  var w = [norm(p.ver), norm(p.busca)];
+  [].forEach.call(document.querySelectorAll('#tablero .picto'), function (c) {
+    var k = [norm(c.dataset.t || ''), norm(c.dataset.b || '')];
+    if (w.some(function (x) { return x && k.indexOf(x) >= 0; })) {
+      c.classList.remove('eco'); void c.offsetWidth; c.classList.add('eco');
+    }
+  });
+}
+
+var ICO_PLAY = '<svg viewBox="0 0 24 24"><path d="M7 4.5v15l12.5-7.5z"/></svg>';
+var ICO_PAUSA = '<svg viewBox="0 0 24 24"><path d="M6 4.5h4.2v15H6zM13.8 4.5H18v15h-4.2z"/></svg>';
+function estadoBotones() {
+  var b = $('b-play');
+  b.innerHTML = sonando ? ICO_PAUSA : ICO_PLAY;
+  b.setAttribute('aria-label', sonando ? 'Parar' : 'Escuchar');
+  b.dataset.decir = sonando ? 'para' : 'escuchar';
+  var alFinal = !sonando && !turnoAbierto && libro && fraseI >= lista.length;
+  $('b-next').classList.toggle('llama', !!alFinal && op.avance === 'pagina');
+}
+
+function pausar() {
+  vuelta++; sonando = false;
+  if ('speechSynthesis' in window) speechSynthesis.cancel();
+  marcar(null); marcarFrase(null);
+  if (libro) estadoBotones();
+}
+function play() {
+  if (!libro || pag > libro.paginas.length) return;
+  if (turnoAbierto) return;
+  if (fraseI >= lista.length) fraseI = 0;
+  vuelta++; sonando = true; estadoBotones();
+  seguir(vuelta);
+}
+function seguir(v) {
+  if (v !== vuelta) return;
+  if (fraseI >= lista.length) { finPagina(v); return; }
+  var fr = lista[fraseI];
+  if (fr.turno && op.turno === 'si' && pag > 0) { sonando = false; marcarFrase(fraseI); abrirTurno(fr); estadoBotones(); return; }
+  leerFrase(fr, v).then(function () {
+    if (v !== vuelta) return;
+    fraseI++;
+    setTimeout(function () { seguir(v); }, 260);
+  });
+}
+function leerFrase(fr, v) {
+  marcarFrase(lista.indexOf(fr));
+  var idx = fr.idx;
+  if (op.modo === 'palabra') {
+    var k = 0;
+    return new Promise(function (ok) {
+      (function sig() {
+        if (v !== vuelta || k >= idx.length) { ok(); return; }
+        var p = palabras[idx[k]]; marcar(idx[k]);
+        var pausa = /[.!?…,:;»]/.test(p.post) ? 420 : 170;
+        decir(p.ver, [0], null).then(function () { k++; setTimeout(sig, pausa); });
+      })();
+    });
+  }
+  var texto = '', inicios = [];
+  idx.forEach(function (i, n) { var p = palabras[i]; if (n) texto += ' '; inicios.push(texto.length); texto += p.pre + p.ver + p.post; });
+  return decir(texto, inicios, function (n) { if (v === vuelta) marcar(idx[n]); }).then(function () { if (v === vuelta) marcar(null); });
+}
+function finPagina(v) {
+  sonando = false; marcar(null); marcarFrase(null); estadoBotones();
+  if (op.avance === 'seguido' && pag <= libro.paginas.length) setTimeout(function () { if (v === vuelta) ir(1, true); }, 1300);
+  CAA.scan.reiniciar();
+}
+function ir(n, auto) {
+  var nueva = pag + n;
+  if (nueva < 0 || nueva > libro.paginas.length + 1) return;
+  pag = nueva; pintarPagina();
+  if (pag <= libro.paginas.length) { if (auto || n > 0) setTimeout(play, 300); }
+}
+
+/* ── Turno del niño ── */
+function abrirTurno(fr) {
+  turnoAbierto = true;
+  var frase = fr.idx.map(function (i) { var p = palabras[i]; return p.pre + p.ver + p.post; }).join(' ');
+  var clave = null; fr.idx.forEach(function (i) { if (!clave && palabras[i].clave) clave = palabras[i]; });
+  var b = document.createElement('button'); b.type = 'button'; b.className = 'turno-btn scan'; b.id = 'turno';
+  b.dataset.decir = frase;
+  b.innerHTML = (clave ? '<span class="pp" aria-hidden="true"></span>' : '<span class="ico" aria-hidden="true">🗣️</span>') +
+    '<span><span class="tu">¡Te toca!</span><span class="fr frase-nino">' + CAA.esc(frase) + '</span></span>';
+  if (clave) CAA.ponerPicto(b.querySelector('.pp'), { t: clave.ver, b: clave.busca });
+  b.onclick = function () {
+    var v = ++vuelta; sonando = true; quitarTurno(); estadoBotones();
+    leerFrase(fr, v).then(function () {
+      if (v !== vuelta) return;
+      CAA.sonido('exito');
+      var r = $('pagina').getBoundingClientRect();
+      CAA.fiesta(r.left + r.width / 2, r.top + r.height / 2, ['⭐', '👏', '✨'], 10);
+      fraseI++;
+      setTimeout(function () { seguir(v); }, 700);
+    });
+  };
+  $('pagina').appendChild(b);
+  CAA.sonido('campana');
+  CAA.scan.reiniciar();
+}
+function quitarTurno() { turnoAbierto = false; var t = $('turno'); if (t) t.parentNode.removeChild(t); }
+
+/* ── Tablero para comentar ── */
+function celdaCom(it) {
+  var c = CAA.celda(it);
+  c.dataset.t = it.t; c.dataset.b = it.b || '';
+  c.onclick = function () {
+    var estaba = sonando, v;
+    if (it.accion === 'pasar') { pausar(); CAA.hablar('pasar página', true).then(function () { ir(1); }); return; }
+    if (it.accion === 'otra') { pausar(); CAA.hablar('otra vez', true).then(function () { if (pag > libro.paginas.length) pag = 0; pintarPagina(); fraseI = 0; play(); }); return; }
+    // Comentario: la voz lo dice y, si estaba leyendo, sigue por la misma frase
+    v = ++vuelta; sonando = false;
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+    CAA.hablar(it.d || it.t, true).then(function () { if (estaba && v === vuelta && !turnoAbierto) setTimeout(play, 350); else estadoBotones(); });
+  };
+  return c;
+}
+function pintarTablero() {
+  var t = $('tablero'); t.innerHTML = '';
+  var nuc = document.createElement('div'); nuc.className = 'bloque nucleo';
+  nuc.innerHTML = '<h3>Comentamos <small>· siempre igual</small></h3>';
+  NUCLEO.forEach(function (fila) {
+    var f = document.createElement('div'); f.className = 'scan-fila';
+    fila.forEach(function (it) { f.appendChild(celdaCom(it)); });
+    nuc.appendChild(f);
+  });
+  t.appendChild(nuc);
+  var voc = (libro.vocab || []).slice(0, 8);
+  if (voc.length) {
+    var fr = document.createElement('div'); fr.className = 'bloque franja';
+    fr.innerHTML = '<h3>Palabras del cuento</h3>';
+    for (var i = 0; i < 2; i++) {
+      var f = document.createElement('div'); f.className = 'scan-fila';
+      voc.slice(i * 4, i * 4 + 4).forEach(function (it) { f.appendChild(celdaCom(it)); });
+      fr.appendChild(f);
+    }
+    t.appendChild(fr);
+  }
+}
+
+/* ── Final y preguntas ── */
+function pintarFinal() {
+  palabras = []; lista = []; fraseI = 0;
+  $('num').textContent = '';
+  $('ilus').hidden = true;
+  var t = $('texto'); t.className = 'texto final'; t.innerHTML =
+    '<div class="grande" aria-hidden="true">📖</div><div class="frase-nino portada-titulo">Fin</div>' +
+    '<div class="acciones scan-fila">' +
+      '<button class="btn btn-p scan" id="f-otra" data-decir="otra vez">🔁 Otra vez</button>' +
+      (op.preguntas === 'si' && libro.preguntas && libro.preguntas.length ? '<button class="btn scan" id="f-preg" data-decir="preguntas">❓ Preguntas</button>' : '') +
+      '<button class="btn scan" id="f-otro" data-decir="otro cuento">📚 Otro cuento</button>' +
+    '</div>';
+  $('b-prev').disabled = false;
+  CAA.fiesta(null, null, ['📖', '⭐', '✨'], 12);
+  CAA.hablar('Fin. ¿Otra vez, u otro cuento?', true);
+  $('f-otra').onclick = function () { pag = 0; pintarPagina(); setTimeout(play, 300); };
+  $('f-otro').onclick = cerrarLibro;
+  if ($('f-preg')) $('f-preg').onclick = function () { pregunta(0); };
+  estadoBotones(); $('b-next').classList.remove('llama');
+  CAA.scan.reiniciar();
+}
+function pregunta(n) {
+  var q = libro.preguntas[n];
+  if (!q) { pintarFinal(); return; }
+  var t = $('texto'); t.className = 'texto final'; t.innerHTML = '';
+  var w = document.createElement('div'); w.className = 'pregunta';
+  w.innerHTML = '<div class="enunciado frase-nino">' + CAA.esc(q.p) + '</div><div class="ops scan-fila"></div>';
+  var ops = w.querySelector('.ops');
+  q.ops.forEach(function (o, i) {
+    var c = CAA.celda(o);
+    c.onclick = function () {
+      if (c.classList.contains('mal')) return;
+      if (i === q.ok) {
+        c.classList.add('bien'); CAA.sonido('exito');
+        var r = c.getBoundingClientRect(); CAA.fiesta(r.left + r.width / 2, r.top + r.height / 2, ['⭐', '🎉'], 10);
+        CAA.hablar('¡Sí! ' + (o.d || o.t), true).then(function () { setTimeout(function () { pregunta(n + 1); }, 500); });
+      } else {
+        c.classList.add('mal'); CAA.sonido('suave'); CAA.hablar(o.d || o.t, true);
+      }
+    };
+    ops.appendChild(c);
+  });
+  t.appendChild(w);
+  CAA.hablar(q.p, true);
+  CAA.scan.reiniciar();
+}
+
+/* ── Botones ── */
+$('b-play').onclick = function () { if (sonando) pausar(); else play(); };
+$('b-repetir').onclick = function () { pausar(); quitarTurno(); fraseI = 0; if (pag > libro.paginas.length) { pag = 0; pintarPagina(); } play(); };
+$('b-next').onclick = function () { if (pag <= libro.paginas.length) ir(1); };
+$('b-prev').onclick = function () { ir(-1); };
+document.addEventListener('visibilitychange', function () { if (document.hidden) pausar(); });
+
+aplicarOp();
+pintarBiblioteca();
+</script>
+
+</body>
+</html>

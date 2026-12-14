@@ -248,18 +248,21 @@ body.caa-contraste .caa-letra, body.caa-contraste .caa-barra .btn-icono { backgr
   body.caa-contraste .libro h3 { color: #fff; } body.caa-contraste .libro p { color: #eee; }
 
   /* ── Lector ── */
-  .lector { display: flex; flex-direction: column; gap: .6rem; min-height: calc(100dvh - 110px); }
-  .pagina { position: relative; flex: 1 1 auto; display: flex; align-items: center; gap: 1.4rem; background: white; border: 2.5px solid var(--border); border-radius: 26px; padding: 1rem 1.4rem; min-height: 0; }
+  /* El lector ocupa justo la pantalla: el tablero siempre se ve y el texto se encoge si no cabe */
+  .lector { display: flex; flex-direction: column; gap: .6rem; height: calc(100vh - 110px); }
+  .lector > .controles-wrap, .lector > .tablero-com { flex: 0 0 auto; }
+  .pagina { position: relative; flex: 1 1 0; display: flex; align-items: stretch; gap: 1.4rem; background: white; border: 2.5px solid var(--border); border-radius: 26px; padding: .8rem 1.4rem; min-height: 120px; overflow: hidden; }
+  .pagina .ilustracion { align-self: center; }
   .ilustracion { flex: 0 0 auto; width: clamp(120px, 24vw, 260px); height: clamp(110px, 26vh, 240px); display: flex; align-items: center; justify-content: center; font-size: clamp(60px, 12vh, 120px); line-height: 1; border-radius: 20px; background: var(--bg2); }
   .ilustracion img { max-width: 90%; max-height: 90%; object-fit: contain; }
   .ilustracion img.foto { width: 100%; height: 100%; max-width: 100%; max-height: 100%; object-fit: cover; border-radius: 20px; }
-  .texto { flex: 1; display: flex; flex-wrap: wrap; align-items: flex-end; gap: .2rem .55rem; font-size: clamp(20px, 3vw, 36px); line-height: 1.6; }
+  .texto { flex: 1 1 0; min-width: 0; min-height: 0; overflow-y: auto; display: flex; flex-wrap: wrap; align-items: flex-end; align-content: center; gap: .15rem .5rem; font-size: clamp(20px, 3vw, 36px); line-height: 1.3; }
   .portada-titulo { font-size: clamp(28px, 4.4vw, 52px); }
   .num-pag { position: absolute; right: 14px; bottom: 8px; font-size: 12px; font-weight: 800; color: var(--ink3); }
 
   /* Palabra con su pictograma encima */
   .pw { display: inline-flex; flex-direction: column; align-items: center; border-radius: 12px; padding: 2px 4px; transition: background .15s, transform .15s; }
-  .pw .pp { height: clamp(38px, 8vh, 78px); width: clamp(38px, 8vh, 78px); display: flex; align-items: center; justify-content: center; }
+  .pw .pp { height: 2.1em; width: 2.1em; display: flex; align-items: center; justify-content: center; }
   .pw .pp img { max-width: 100%; max-height: 100%; object-fit: contain; }
   .sin-picto .pw .pp { display: none; }
   .pw.sin .pp { visibility: hidden; }
@@ -334,6 +337,7 @@ body.caa-contraste .caa-letra, body.caa-contraste .caa-barra .btn-icono { backgr
 
   @media (max-width: 760px) {
     .pagina { flex-direction: column; gap: .6rem; padding: .8rem; }
+    .pagina .ilustracion { align-self: stretch; flex: 0 0 auto; }
     .ilustracion { width: 100%; height: 18vh; }
     .tablero-com { grid-template-columns: 1fr; gap: .6rem; }
     .franja { margin-top: 0; }
@@ -346,14 +350,12 @@ body.caa-contraste .caa-letra, body.caa-contraste .caa-barra .btn-icono { backgr
   }
   @media (max-height: 520px) {
     .app { padding: .4rem .7rem 2rem; }
-    .lector { gap: .35rem; min-height: 0; }
-    .pagina { flex: 0 0 auto; }
+    .lector { gap: .35rem; }
     .turno-btn { min-height: 26vh; width: 24vw; padding: .4rem; }
     .turno-btn .fr { font-size: 18px; } .turno-btn .tu { font-size: 11px; }
     .pagina { padding: .5rem .9rem; border-radius: 18px; }
     .ilustracion { height: 26vh; width: 22vw; font-size: 15vh; }
-    .texto { font-size: 18px; line-height: 1.4; }
-    .pw .pp { height: 34px; width: 34px; }
+    .texto { font-size: 18px; }
     .ctl { width: 46px; height: 46px; font-size: 20px; } .ctl.play { width: 58px; height: 58px; }
     .ctl svg { width: 22px; height: 22px; } .ctl.play svg { width: 28px; height: 28px; }
     .tablero-com .picto { height: 13.5vh; }
@@ -1829,6 +1831,7 @@ function pintarPagina() {
   $('num').textContent = pag === 0 ? '' : pag + ' / ' + total;
   $('b-prev').disabled = pag === 0;
   estadoBotones();
+  encajar();
   CAA.scan.reiniciar();
 }
 /* Los pictogramas del cuento se eligen SOLO para ese cuento («caperucita roja::niña»).
@@ -1838,6 +1841,25 @@ function enCuento(it) {
   c.b = libro.titulo.toLowerCase().replace(/::/g, ':').trim() + '::' + (it.b || it.t);
   return c;
 }
+/* Ajuste a la pantalla: el lector mide lo que queda de pantalla y,
+   si el texto no cabe en la página, la letra (y los pictos, que van en em) se hacen más pequeños */
+function medirLector() {
+  var l = $('lector'); if (l.hidden) return;
+  var arriba = l.getBoundingClientRect().top + (window.pageYOffset || 0);
+  l.style.height = Math.max(320, window.innerHeight - arriba - 40) + 'px';
+}
+function ajustarTexto() {
+  var t = $('texto'); if (!t || $('lector').hidden) return;
+  t.style.fontSize = '';
+  var f = parseFloat(getComputedStyle(t).fontSize) || 24, n = 0;
+  while (t.scrollHeight > t.clientHeight + 2 && f > 16 && n++ < 40) { f = f * 0.93; t.style.fontSize = f.toFixed(1) + 'px'; }
+}
+function encajar() { medirLector(); ajustarTexto(); }
+var relojAjuste = null;
+window.addEventListener('resize', function () { clearTimeout(relojAjuste); relojAjuste = setTimeout(encajar, 150); });
+document.addEventListener('fullscreenchange', function () { setTimeout(encajar, 200); });
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(encajar);
+
 function fraseDe(i) { for (var f = 0; f < lista.length; f++) if (lista[f].idx.indexOf(i) >= 0) return f; return 0; }
 
 function marcar(i) {
@@ -2009,6 +2031,7 @@ function pintarFinal() {
   $('f-otro').onclick = cerrarLibro;
   if ($('f-preg')) $('f-preg').onclick = function () { pregunta(0); };
   estadoBotones(); $('b-next').classList.remove('llama');
+  encajar();
   CAA.scan.reiniciar();
 }
 function pregunta(n) {
@@ -2033,6 +2056,7 @@ function pregunta(n) {
     ops.appendChild(c);
   });
   t.appendChild(w);
+  encajar();
   CAA.hablar(q.p, true);
   CAA.scan.reiniciar();
 }

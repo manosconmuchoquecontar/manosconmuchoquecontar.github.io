@@ -654,11 +654,14 @@ body.caa-contraste .caa-letra, body.caa-contraste .caa-barra .btn-icono { backgr
       .then(function (r) { return r.ok ? r.json() : []; })
       .then(function (d) { return Array.isArray(d) && d.length ? d[0]._id : null; });
   }
+  function palabraDe(k) { k = String(k); var i = k.indexOf('::'); return i < 0 ? k : k.slice(i + 2); }
   function pictoId(p) {
     p = String(p).toLowerCase().trim();
     if (elegidos[p] != null) return Promise.resolve(elegidos[p]);
     var fijos = window.CAA_PICTOS_FIJOS || {};
     if (fijos[p] != null) return Promise.resolve(fijos[p]);
+    // «cuento::palabra»: elección solo para ese cuento; si no la hay, la general de la palabra
+    if (p.indexOf('::') >= 0) return pictoId(palabraDe(p));
     if (cache[p] != null) return Promise.resolve(cache[p]);
     if (pendientes[p]) return pendientes[p];
     pendientes[p] = buscar('bestsearch', p)
@@ -770,9 +773,10 @@ body.caa-contraste .caa-letra, body.caa-contraste .caa-barra .btn-icono { backgr
     clave = String(clave).toLowerCase().trim(); if (!clave) return;
     if (!selector) construirSelector();
     selector.clave = clave; selector.alElegir = alElegir;
-    selector.el.querySelector('#caa-sel-t').textContent = '«' + clave + '»';
+    var pal = palabraDe(clave);
+    selector.el.querySelector('#caa-sel-t').textContent = '«' + pal + '»' + (pal !== clave ? ' (solo en «' + clave.slice(0, clave.indexOf('::')) + '»)' : '');
     selector.el.querySelector('#caa-sel-q').value = '';
-    cargarOpciones(clave);
+    cargarOpciones(pal);
     selector.el.classList.add('abierto');
     selector.el.querySelector('.cerrar').focus();
   }
@@ -782,7 +786,7 @@ body.caa-contraste .caa-letra, body.caa-contraste .caa-barra .btn-icono { backgr
     g.innerHTML = '<p class="caa-sel-msg">Buscando en ARASAAC…</p>';
     buscarVarios(q).then(function (ids) {
       if (!ids.length) { g.innerHTML = '<p class="caa-sel-msg">No hay pictogramas para «' + esc(q) + '». Prueba con otra palabra.</p>'; return; }
-      var actual = elegidos[selector.clave] != null ? elegidos[selector.clave] : cache[selector.clave];
+      var actual = elegidos[selector.clave] != null ? elegidos[selector.clave] : cache[palabraDe(selector.clave)];
       g.innerHTML = '';
       ids.slice(0, 48).forEach(function (id) {
         var b = document.createElement('button'); b.type = 'button';
@@ -809,7 +813,9 @@ body.caa-contraste .caa-letra, body.caa-contraste .caa-barra .btn-icono { backgr
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texto).then(ok, aMano); else aMano();
   }
   function elegir(clave, id) {
-    if (id == null) delete elegidos[clave]; else elegidos[clave] = id;
+    // «Volver al de serie» en un cuento sin elección propia: quita la elección general de esa palabra
+    if (id == null) { if (elegidos[clave] == null && clave.indexOf('::') >= 0) delete elegidos[palabraDe(clave)]; else delete elegidos[clave]; }
+    else elegidos[clave] = id;
     guardar('caa-picto-elegido', elegidos);
     document.querySelectorAll('[data-picto-key]').forEach(function (c) {
       if (c.dataset.pictoKey !== clave) return;
@@ -1816,7 +1822,7 @@ function pintarPagina() {
     s.className = 'pw' + (p.turno ? ' turno' : '') + (p.clave ? '' : ' sin');
     s.innerHTML = '<span class="pp" aria-hidden="true"></span><span class="pt">' + CAA.esc(p.pre + p.ver + p.post) + '</span>';
     var conPicto = pag > 0 && p.ver && (op.pictos === 'todas' || (op.pictos === 'clave' && p.clave));
-    if (conPicto) { s.classList.remove('sin'); CAA.ponerPicto(s.querySelector('.pp'), { t: p.ver, b: p.busca }); }
+    if (conPicto) { s.classList.remove('sin'); CAA.ponerPicto(s.querySelector('.pp'), enCuento({ t: p.ver, b: p.busca })); }
     s.onclick = function () { pausar(); fraseI = fraseDe(i); marcar(i); CAA.hablar(p.ver, true); };
     t.appendChild(s);
   });
@@ -1824,6 +1830,13 @@ function pintarPagina() {
   $('b-prev').disabled = pag === 0;
   estadoBotones();
   CAA.scan.reiniciar();
+}
+/* Los pictogramas del cuento se eligen SOLO para ese cuento («caperucita roja::niña»).
+   El núcleo del tablero (sí, no, más…) es común a todos. */
+function enCuento(it) {
+  var c = {}; for (var k in it) c[k] = it[k];
+  c.b = libro.titulo.toLowerCase().replace(/::/g, ':').trim() + '::' + (it.b || it.t);
+  return c;
 }
 function fraseDe(i) { for (var f = 0; f < lista.length; f++) if (lista[f].idx.indexOf(i) >= 0) return f; return 0; }
 
@@ -1921,7 +1934,7 @@ function abrirTurno(fr) {
   b.dataset.decir = frase;
   b.innerHTML = (clave ? '<span class="pp" aria-hidden="true"></span>' : '<span class="ico" aria-hidden="true">🗣️</span>') +
     '<span><span class="tu">¡Te toca!</span><span class="fr frase-nino">' + CAA.esc(frase) + '</span></span>';
-  if (clave) CAA.ponerPicto(b.querySelector('.pp'), { t: clave.ver, b: clave.busca });
+  if (clave) CAA.ponerPicto(b.querySelector('.pp'), enCuento({ t: clave.ver, b: clave.busca }));
   b.onclick = function () {
     var v = ++vuelta; sonando = true; quitarTurno(); estadoBotones();
     leerFrase(fr, v).then(function () {
@@ -1940,8 +1953,8 @@ function abrirTurno(fr) {
 function quitarTurno() { turnoAbierto = false; var t = $('turno'); if (t) t.parentNode.removeChild(t); }
 
 /* ── Tablero para comentar ── */
-function celdaCom(it) {
-  var c = CAA.celda(it);
+function celdaCom(it, delCuento) {
+  var c = CAA.celda(delCuento ? enCuento(it) : it);
   c.dataset.t = it.t; c.dataset.b = it.b || '';
   c.onclick = function () {
     var estaba = sonando, v;
@@ -1970,7 +1983,7 @@ function pintarTablero() {
     fr.innerHTML = '<h3>Palabras del cuento</h3>';
     for (var i = 0; i < 2; i++) {
       var f = document.createElement('div'); f.className = 'scan-fila';
-      voc.slice(i * 4, i * 4 + 4).forEach(function (it) { f.appendChild(celdaCom(it)); });
+      voc.slice(i * 4, i * 4 + 4).forEach(function (it) { f.appendChild(celdaCom(it, true)); });
       fr.appendChild(f);
     }
     t.appendChild(fr);
@@ -2006,7 +2019,7 @@ function pregunta(n) {
   w.innerHTML = '<div class="enunciado frase-nino">' + CAA.esc(q.p) + '</div><div class="ops scan-fila"></div>';
   var ops = w.querySelector('.ops');
   q.ops.forEach(function (o, i) {
-    var c = CAA.celda(o);
+    var c = CAA.celda(enCuento(o));
     c.onclick = function () {
       if (c.classList.contains('mal')) return;
       if (i === q.ok) {

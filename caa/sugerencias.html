@@ -499,11 +499,14 @@ body.caa-eligiendo .picto, body.caa-eligiendo [data-picto-key] { outline: 3px da
       .then(function (r) { return r.ok ? r.json() : []; })
       .then(function (d) { return Array.isArray(d) && d.length ? d[0]._id : null; });
   }
+  function palabraDe(k) { k = String(k); var i = k.indexOf('::'); return i < 0 ? k : k.slice(i + 2); }
   function pictoId(p) {
     p = String(p).toLowerCase().trim();
     if (elegidos[p] != null) return Promise.resolve(elegidos[p]);
     var fijos = window.CAA_PICTOS_FIJOS || {};
     if (fijos[p] != null) return Promise.resolve(fijos[p]);
+    // «cuento::palabra»: elección solo para ese cuento; si no la hay, la general de la palabra
+    if (p.indexOf('::') >= 0) return pictoId(palabraDe(p));
     if (cache[p] != null) return Promise.resolve(cache[p]);
     if (pendientes[p]) return pendientes[p];
     pendientes[p] = buscar('bestsearch', p)
@@ -615,9 +618,10 @@ body.caa-eligiendo .picto, body.caa-eligiendo [data-picto-key] { outline: 3px da
     clave = String(clave).toLowerCase().trim(); if (!clave) return;
     if (!selector) construirSelector();
     selector.clave = clave; selector.alElegir = alElegir;
-    selector.el.querySelector('#caa-sel-t').textContent = '«' + clave + '»';
+    var pal = palabraDe(clave);
+    selector.el.querySelector('#caa-sel-t').textContent = '«' + pal + '»' + (pal !== clave ? ' (solo en «' + clave.slice(0, clave.indexOf('::')) + '»)' : '');
     selector.el.querySelector('#caa-sel-q').value = '';
-    cargarOpciones(clave);
+    cargarOpciones(pal);
     selector.el.classList.add('abierto');
     selector.el.querySelector('.cerrar').focus();
   }
@@ -627,7 +631,7 @@ body.caa-eligiendo .picto, body.caa-eligiendo [data-picto-key] { outline: 3px da
     g.innerHTML = '<p class="caa-sel-msg">Buscando en ARASAAC…</p>';
     buscarVarios(q).then(function (ids) {
       if (!ids.length) { g.innerHTML = '<p class="caa-sel-msg">No hay pictogramas para «' + esc(q) + '». Prueba con otra palabra.</p>'; return; }
-      var actual = elegidos[selector.clave] != null ? elegidos[selector.clave] : cache[selector.clave];
+      var actual = elegidos[selector.clave] != null ? elegidos[selector.clave] : cache[palabraDe(selector.clave)];
       g.innerHTML = '';
       ids.slice(0, 48).forEach(function (id) {
         var b = document.createElement('button'); b.type = 'button';
@@ -654,7 +658,9 @@ body.caa-eligiendo .picto, body.caa-eligiendo [data-picto-key] { outline: 3px da
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texto).then(ok, aMano); else aMano();
   }
   function elegir(clave, id) {
-    if (id == null) delete elegidos[clave]; else elegidos[clave] = id;
+    // «Volver al de serie» en un cuento sin elección propia: quita la elección general de esa palabra
+    if (id == null) { if (elegidos[clave] == null && clave.indexOf('::') >= 0) delete elegidos[palabraDe(clave)]; else delete elegidos[clave]; }
+    else elegidos[clave] = id;
     guardar('caa-picto-elegido', elegidos);
     document.querySelectorAll('[data-picto-key]').forEach(function (c) {
       if (c.dataset.pictoKey !== clave) return;

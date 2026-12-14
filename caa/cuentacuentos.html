@@ -1831,7 +1831,7 @@ function pintarPagina() {
   $('num').textContent = pag === 0 ? '' : pag + ' / ' + total;
   $('b-prev').disabled = pag === 0;
   estadoBotones();
-  encajar();
+  encajar(); setTimeout(ajustarTexto, 600);
   CAA.scan.reiniciar();
 }
 /* Los pictogramas del cuento se eligen SOLO para ese cuento («caperucita roja::niña»).
@@ -1859,6 +1859,9 @@ var relojAjuste = null;
 window.addEventListener('resize', function () { clearTimeout(relojAjuste); relojAjuste = setTimeout(encajar, 150); });
 document.addEventListener('fullscreenchange', function () { setTimeout(encajar, 200); });
 if (document.fonts && document.fonts.ready) document.fonts.ready.then(encajar);
+// La letra escolar se descarga la primera vez que se usa (y al cambiar Aa/aa): al llegar, se vuelve a encajar
+if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', function () { setTimeout(encajar, 50); });
+CAA.alCambiarLetra(function () { setTimeout(encajar, 50); setTimeout(encajar, 700); });
 
 function fraseDe(i) { for (var f = 0; f < lista.length; f++) if (lista[f].idx.indexOf(i) >= 0) return f; return 0; }
 

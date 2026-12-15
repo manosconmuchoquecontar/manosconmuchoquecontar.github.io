@@ -319,6 +319,7 @@ body.caa-contraste .caa-letra, body.caa-contraste .caa-barra .btn-icono { backgr
   .escenario.noche::after { background: #2A2D5C !important; }
   .munyeco { position: absolute; inset: 4% 8% 2%; z-index: 1; display: flex; align-items: flex-end; justify-content: center; }
   .munyeco svg { height: 100%; width: auto; max-width: 100%; }
+  .munyeco .prenda, #m-banera, #m-caca, #m-pis, #m-mangas, #m-pijama-t, #m-pijama-p { cursor: pointer; }
   .munyeco .piel { fill: #FFD9B8; }
   #m-mejillas circle { fill: #F8A5A5; opacity: .7; transition: fill .3s; }
   .escenario.fiebre #m-mejillas circle { fill: #E53935; opacity: .85; }
@@ -1495,6 +1496,29 @@ function accion(base) {
   var t = frasePantalla(f() || '');
   if (t) { bocadillo(t); CAA.hablar(t); }
 }
+/* Tocar en el muñeco lo que lleva puesto (o la bañera) lo quita */
+var QUITABLES = { banera: 'la bañera', babero: 'el babero', chupete: 'el chupete', tirita: 'la tirita', manta: 'la manta',
+  calcetines: 1, pantalon: 1, camiseta: 1, zapatos: 1, abrigo: 1, gorro: 1, 'pijama-t': 'pijama', 'pijama-p': 'pijama', mangas: 1, caca: 1, pis: 1 };
+function quitarTocado(id) {
+  var t;
+  if (id === 'banera') { estado('bano', false); t = 'Quitamos la bañera.'; }
+  else if (id === 'caca' || id === 'pis') { limpiarPanal(); lluvia('✨', 4, 50); t = '¡Ya está limpi{o}!'; }
+  else {
+    var p = QUITABLES[id] === 'pijama' ? 'pijama' : id;
+    if (id === 'mangas') p = ['abrigo', 'camiseta', 'pijama'].filter(function (x) { return M.ropa.indexOf(x) >= 0; })[0];
+    if (!p) return;
+    quitarPuesto(p);
+    t = 'Le quitamos ' + (NOMBRE_ROPA[p] || QUITABLES[p]) + '.';
+  }
+  pintarRopa(); ponerCara();
+  t = frasePantalla(t); bocadillo(t); CAA.hablar(t);
+}
+document.getElementById('munyeco').addEventListener('click', function (e) {
+  for (var n = e.target; n && n.id !== 'munyeco'; n = n.parentNode) {
+    var id = n.id && n.id.indexOf('m-') === 0 ? n.id.slice(2) : '';
+    if (id && QUITABLES[id]) { quitarTocado(id); return; }
+  }
+});
 </script>
 
 <script>

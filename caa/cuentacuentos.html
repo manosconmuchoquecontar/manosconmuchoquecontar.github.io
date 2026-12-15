@@ -562,6 +562,9 @@ body.caa-contraste .caa-letra, body.caa-contraste .caa-barra .btn-icono { backgr
     <div class="op-grupo"><span class="lbl">Pictogramas sobre el texto</span>
       <div class="seg" data-op="pictos"><button data-v="todas">Todas las palabras</button><button data-v="clave">Solo palabras clave</button><button data-v="no">Sin pictogramas</button></div>
       <p class="ayuda">Para ir retirando apoyos poco a poco: de todas las palabras a las clave, y de ahí al texto solo.</p></div>
+    <div class="op-grupo"><span class="lbl">Velocidad de la voz</span>
+      <div class="seg" data-op="vel"><button data-v="0.55">🐢 Muy despacio</button><button data-v="0.7">Despacio</button><button data-v="0.85">Normal</button><button data-v="1">Rápida</button></div>
+      <p class="ayuda">Solo para los cuentos. Cada tablet tiene su voz: si va rápida, baja un punto. Se recuerda en este dispositivo.</p></div>
     <div class="op-grupo"><span class="lbl">Cómo se lee</span>
       <div class="seg" data-op="modo"><button data-v="natural">Frase a frase (natural)</button><button data-v="palabra">Palabra a palabra (despacio)</button></div>
       <p class="ayuda">«Palabra a palabra» va perfectamente sincronizado con el resaltado; «frase a frase» suena más natural. La voz y la velocidad se cambian en ⚙️.</p></div>
@@ -1625,7 +1628,7 @@ var NUCLEO = [
 ];
 
 /* ════════════════ Opciones (se recuerdan en el dispositivo) ════════════════ */
-var OP_DEF = { pictos: 'clave', modo: 'natural', avance: 'pagina', turno: 'si', tablero: 'si', preguntas: 'no' };
+var OP_DEF = { pictos: 'clave', modo: 'natural', avance: 'pagina', turno: 'si', tablero: 'si', preguntas: 'no', vel: '0.7' };
 var op = Object.assign({}, OP_DEF, CAA.leer('caa-cuentacuentos-op') || {});
 function aplicarOp() {
   var l = document.getElementById('lector');
@@ -1663,7 +1666,8 @@ function vozActual() {
          vs.filter(function (v) { return FEM.test(v.name); })[0] ||
          vs.filter(function (v) { return v.lang === 'es-ES'; })[0] || vs[0] || null;
 }
-function velocidad() { return CAA.ajustes.vozVel || 0.85; }
+/* Velocidad propia de los cuentos (en tablets la voz suele ir más rápida que en el ordenador) */
+function velocidad() { return parseFloat(op.vel) || 0.7; }
 
 /* Dice un texto y avisa de cada palabra (indice) mientras habla.
    Si el navegador no avisa de las palabras (pasa con las voces de Google en Chrome),

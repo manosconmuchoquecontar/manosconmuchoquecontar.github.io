@@ -642,6 +642,8 @@ function hablarSiAuto(t) { if (op.voz === 'si') setTimeout(function () { hablar(
 if (window.speechSynthesis) { speechSynthesis.onvoiceschanged = elegirVoz; elegirVoz(); }
 
 /* ════════ PICTOGRAMAS ARASAAC (con emoji de reserva) ════════ */
+/* Elegidos a mano: la búsqueda automática los da mal (ira → jirafa, odio → podio, tensión → tensiómetro, admiración → signo «!») */
+var PICTOS_FIJOS = { 'ira': 35539, 'odio': 38936, 'tensión': 30391, 'admiración': 11470 };
 var cachePic = leer('caa-pictos') || {};
 var pendientes = {};
 function buscarPic(tipo, p) {
@@ -651,6 +653,7 @@ function buscarPic(tipo, p) {
 }
 function pictoId(p) {
   p = String(p).toLowerCase().trim();
+  if (PICTOS_FIJOS[p] != null) return Promise.resolve(PICTOS_FIJOS[p]);
   if (cachePic[p] != null) return Promise.resolve(cachePic[p]);
   if (pendientes[p]) return pendientes[p];
   if (!window.fetch) return Promise.resolve(null);

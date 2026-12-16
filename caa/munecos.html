@@ -267,6 +267,7 @@ body.caa-contraste .caa-letra, body.caa-contraste .caa-barra .btn-icono { backgr
   .tablero .picto { height: clamp(74px, calc((100vh - 335px) / 4), 140px); padding: 4px; border-radius: 12px; }
   .tablero .picto .img .emoji { font-size: clamp(24px, 4.6vh, 42px); }
   .tablero .picto .txt { font-size: clamp(11px, 1.9vh, 17px); line-height: 1.05; }
+  .tablero .picto.siguiente { outline: 5px solid #F28C28; outline-offset: -2px; box-shadow: 0 0 16px 3px rgba(242,140,40,.65); position: relative; z-index: 1; }
   .picto.pulsado { animation: pulso .6s ease-out; }
   @keyframes pulso { 0% { box-shadow: 0 0 0 0 rgba(42,157,143,.7); transform: scale(1.05); } 100% { box-shadow: 0 0 0 16px rgba(42,157,143,0); transform: scale(1); } }
   .pie-tab { display: flex; gap: .8rem; align-items: center; justify-content: space-between; flex-wrap: wrap; }
@@ -287,6 +288,10 @@ body.caa-contraste .caa-letra, body.caa-contraste .caa-barra .btn-icono { backgr
     .imp-tablero .picto { height: 37mm; border: 1.5px solid #333; -webkit-print-color-adjust: exact; print-color-adjust: exact; font-size: 10.5pt; }
     .imp-tablero .picto .img img { max-height: 24mm; }
     .imp-tablero .picto .img .emoji { font-size: 20mm; }
+    .imp-tablero.pasos { grid-template-columns: repeat(2, 1fr); gap: 4mm; }
+    .imp-tablero.pasos .picto { height: 56mm; font-size: 15pt; position: relative; }
+    .imp-tablero.pasos .picto .img img { max-height: 40mm; }
+    .imp-tablero.pasos .num { position: absolute; left: 3mm; top: 2mm; font-size: 20pt; font-weight: 800; color: #1F5249; }
     .imp-pie { text-align: center; font-size: 8pt; color: #555; margin-top: 2.5mm; }
   }
 
@@ -343,9 +348,17 @@ body.caa-contraste .caa-letra, body.caa-contraste .caa-barra .btn-icono { backgr
   @keyframes sube { 0% { opacity: 0; transform: translate(-50%, 0) scale(.5); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -90px) scale(1.1); } }
   .obj.flota { animation: flota 2.6s ease-in-out forwards; }
   @keyframes flota { 0%, 100% { opacity: 0; } 10%, 90% { opacity: 1; } 50% { transform: translate(-50%, -60%) rotate(8deg); } }
-  .bocadillo { position: absolute; top: 3%; left: 50%; transform: translateX(-50%); background: white; border: 2px solid var(--border); border-radius: 16px; padding: .35rem .9rem; font-weight: 800; font-size: clamp(13px, 2.4vh, 20px); color: var(--ink); z-index: 5; white-space: nowrap; max-width: 94%; overflow: hidden; text-overflow: ellipsis; opacity: 0; }
+  .bocadillo { position: absolute; top: 3%; left: 50%; transform: translateX(-50%); background: white; border: 2px solid var(--border); border-radius: 16px; padding: .35rem .9rem; font-weight: 800; font-size: clamp(13px, 2.4vh, 20px); color: var(--ink); z-index: 5; width: -moz-max-content; width: max-content; max-width: 94%; text-align: center; line-height: 1.25; opacity: 0; }
   .bocadillo.ver { animation: bocadillo 2.8s ease-out forwards; }
   @keyframes bocadillo { 0% { opacity: 0; transform: translate(-50%, 8px); } 10%, 85% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; } }
+
+  /* Váter y orinal */
+  .escenario.junto-vater.peste::before { left: 34%; top: 78%; }
+  #m-trono, #m-panal, #m-braga, #m-suelo { cursor: pointer; }
+  .obj.cae { animation: cae-obj 1.1s ease-in forwards; font-size: clamp(22px, 5vh, 42px); }
+  @keyframes cae-obj { 0% { opacity: 0; transform: translate(-50%, -110%); } 25% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, 10%); } }
+  #m-dentro.tirando { animation: tirando 1.3s ease-in forwards; transform-origin: 150px 372px; }
+  @keyframes tirando { to { transform: rotate(540deg) scale(.1); opacity: 0; } }
 
   /* Disposición: muñeco a la izquierda, tablero a la derecha */
   body.modo-pantalla #tablero-sec { display: grid; grid-template-columns: minmax(0, .82fr) minmax(0, 1.5fr); grid-template-areas: "pest pest" "esc tab" "pie pie"; gap: .6rem .9rem; }
@@ -524,7 +537,7 @@ body.caa-contraste .caa-letra, body.caa-contraste .caa-barra .btn-icono { backgr
 
 <section id="inicio" class="pantalla">
   <h2 class="titulo-sec">🧸 Jugamos con el muñeco</h2>
-  <p class="sub">Un tablero para el <b>juego simbólico</b> con un muñeco de verdad: darle de comer, cambiarle el pañal, bañarle, dormirle, curarle o vestirle. Mientras jugáis, señala en el tablero lo que dices: <b>«VAMOS A + DAR DE COMER»</b>, <b>«QUIERE + BIBERÓN»</b>, <b>«SE HA HECHO + CACA»</b>.</p>
+  <p class="sub">Un tablero para el <b>juego simbólico</b> con un muñeco de verdad: darle de comer, cambiarle el pañal, llevarle al váter, bañarle, dormirle, curarle o vestirle. Mientras jugáis, señala en el tablero lo que dices: <b>«VAMOS A + DAR DE COMER»</b>, <b>«QUIERE + BIBERÓN»</b>, <b>«SE HA HECHO + CACA»</b>.</p>
 
   <div class="opciones-ini adulto">
     <div class="grupo-op">
@@ -538,8 +551,16 @@ body.caa-contraste .caa-letra, body.caa-contraste .caa-barra .btn-icono { backgr
       <small>En la pantalla, el muñeco hace lo que el niño toca: si toca «biberón», bebe; si toca «caca», se le mancha el pañal.</small>
     </div>
     <div class="grupo-op">
+      <span class="lbl">🚽 En la escena del váter</span>
+      <div class="seg" id="op-sitio"><button data-v="vater">🚽 Váter</button><button data-v="orinal">🪣 Orinal</button></div>
+      <div class="seg" id="op-lleva"><button data-v="panal">🧷 Empieza con pañal</button><button data-v="braga">🩲 Ya no usa pañal</button></div>
+      <div class="seg" id="op-guia"><button data-v="si">👣 Iluminar el paso siguiente</button><button data-v="no">🎈 Juego libre</button></div>
+      <small>Con los pasos iluminados, el tablero enseña qué toca ahora, pero se puede tocar cualquier casilla.</small>
+    </div>
+    <div class="grupo-op">
       <span class="lbl">Imprimir</span>
       <div class="botones-imp"><button class="btn" id="imp-todas">🖨️ Todas las escenas</button></div>
+      <div class="botones-imp"><button class="btn" id="imp-pasos">🚽 Pasos del váter para la pared</button></div>
       <small>Una hoja A4 por escena. En la ventana de imprimir, elige «Guardar como PDF».</small>
     </div>
   </div>
@@ -572,6 +593,16 @@ body.caa-contraste .caa-letra, body.caa-contraste .caa-barra .btn-icono { backgr
 <section id="impresion" aria-hidden="true"></section>
 
 <script src="pictos_fijos.js"></script>
+<script>
+/* Pictogramas de la escena del váter, elegidos a mano (los de la búsqueda automática son a veces demasiado explícitos).
+   Si en ese dispositivo se elige otro con ⚙️, manda el elegido. */
+window.CAA_PICTOS_FIJOS = Object.assign({
+  'tener ganas de ir al váter': 28613, 'quitar el pañal': 22017, 'bajar la ropa': 37817, 'subir la ropa': 37816,
+  'sentar en el váter': 10177, 'sentar en el orinal': 10307, 'pipí en el váter': 37457, 'caca en el váter': 35347,
+  'papel higiénico': 2862, 'calzoncillos': 2303, 'braguitas': 2289, 'tirar de la cadena': 10184, 'lavar las manos': 8975,
+  'se ha escapado el pis': 36400, '¡muy bien!': 11599
+}, window.CAA_PICTOS_FIJOS || {});
+</script>
 <script>
 /* ═══════════════════════════════════════════════════════════════
    CAA · Funciones comunes · Manos con Mucho que Contar
@@ -1321,17 +1352,25 @@ body.caa-contraste .caa-letra, body.caa-contraste .caa-barra .btn-icono { backgr
 <script>
 /* ════════════════ El muñeco de la pantalla ════════════════
    Un bebé dibujado (SVG propio) con capas que se encienden según lo que toca el niño. */
-var MUNYECO_SVG = '<svg viewBox="0 0 300 430" aria-hidden="true">' +
+var MUNYECO_SVG = '<svg viewBox="0 0 300 430" preserveAspectRatio="xMidYMax meet" aria-hidden="true">' +
   '<g id="m-banera"><path d="M18 300 H282 V350 Q282 412 220 412 H80 Q18 412 18 350Z" fill="#8FD3EE"/><rect x="10" y="292" width="280" height="18" rx="9" fill="#B9E6F7"/><g class="espuma" fill="#fff"><circle cx="60" cy="300" r="16"/><circle cx="90" cy="292" r="20"/><circle cx="130" cy="298" r="15"/><circle cx="175" cy="294" r="19"/><circle cx="215" cy="298" r="16"/><circle cx="248" cy="293" r="18"/></g></g>' +
+  '<g id="m-trono"><g id="m-vater"><rect x="44" y="176" width="212" height="126" rx="16" fill="#fff" stroke="#B8C7CF" stroke-width="4"/><rect x="36" y="168" width="228" height="20" rx="10" fill="#EEF3F6" stroke="#B8C7CF" stroke-width="4"/><circle cx="236" cy="208" r="9" fill="#B8C7CF"/><path d="M52 322 Q58 396 104 400 L98 424 H202 L196 400 Q242 396 248 322Z" fill="#fff" stroke="#B8C7CF" stroke-width="4"/><ellipse cx="150" cy="320" rx="108" ry="22" fill="#EEF3F6" stroke="#B8C7CF" stroke-width="4"/><ellipse cx="150" cy="320" rx="76" ry="12" fill="#BFE3F2"/></g>' +
+    '<g id="m-orinal"><path d="M62 326 V270 Q64 246 96 246 H204 Q236 246 238 270 V326Z" fill="#7CC6A4"/><path d="M58 326 L72 408 Q74 422 90 422 H210 Q226 422 228 408 L242 326Z" fill="#8FD6B4" stroke="#5BAA86" stroke-width="4"/><ellipse cx="150" cy="326" rx="96" ry="18" fill="#A9E3C8" stroke="#5BAA86" stroke-width="4"/><ellipse cx="150" cy="326" rx="66" ry="10" fill="#E9FBF3"/></g>' +
+    /* ventanita para ver lo que hay dentro */
+    '<rect x="116" y="346" width="68" height="50" rx="16" fill="#E6F6FC" stroke="#9DB4BF" stroke-width="3"/><path id="m-aguita" d="M119 374 Q134 368 150 374 Q166 380 181 374 V382 Q181 394 168 394 H132 Q119 394 119 382Z" fill="#A5DAF0"/>' +
+    '<g id="m-dentro"><path id="m-d-pis" d="M119 372 Q134 366 150 372 Q166 378 181 372 V382 Q181 394 168 394 H132 Q119 394 119 382Z" fill="#FFE066"/><g id="m-d-caca" fill="#8D5A3B"><ellipse cx="150" cy="386" rx="20" ry="7"/><ellipse cx="150" cy="377" rx="14" ry="6"/><path d="M141 373 Q144 362 153 360 Q150 367 158 373Z"/></g></g></g>' +
+  '<g id="m-suelo"><ellipse id="m-s-pis" cx="150" cy="414" rx="112" ry="13" fill="#FFE98A"/></g>' +
   /* piernas y pies */
-  '<g id="m-piernas"><ellipse cx="117" cy="358" rx="27" ry="46" class="piel"/><ellipse cx="183" cy="358" rx="27" ry="46" class="piel"/><ellipse cx="112" cy="404" rx="24" ry="14" class="piel"/><ellipse cx="188" cy="404" rx="24" ry="14" class="piel"/></g>' +
-  '<g id="m-pantalon" class="prenda"><path d="M90 318 H210 L212 392 H160 L150 340 L140 392 H88Z" fill="#3F7FD0"/></g>' +
-  '<g id="m-pijama-p" class="prenda"><path d="M90 318 H210 L212 396 H160 L150 340 L140 396 H88Z" fill="#B9A6EC"/><path d="M95 340 H140 M95 362 H140 M160 340 H207 M160 362 H207 M95 384 H140 M160 384 H207" stroke="#fff" stroke-width="7" opacity=".7"/></g>' +
-  '<g id="m-calcetines" class="prenda" fill="#fff" stroke="#ddd" stroke-width="2"><ellipse cx="112" cy="402" rx="26" ry="15"/><ellipse cx="188" cy="402" rx="26" ry="15"/></g>' +
-  '<g id="m-zapatos" class="prenda" fill="#E53935"><path d="M86 400 Q88 386 112 386 Q138 386 138 404 Q138 418 112 418 Q86 418 86 400Z"/><path d="M162 404 Q162 386 188 386 Q212 386 214 400 Q214 418 188 418 Q162 418 162 404Z"/></g>' +
+  '<g id="m-piernas"><ellipse cx="117" cy="358" rx="27" ry="46" class="piel izq"/><ellipse cx="183" cy="358" rx="27" ry="46" class="piel der"/><ellipse cx="112" cy="404" rx="24" ry="14" class="piel izq"/><ellipse cx="188" cy="404" rx="24" ry="14" class="piel der"/></g>' +
+  '<g id="m-pantalon" class="prenda"><path d="M89 294 Q150 308 211 294 L212 392 H160 L150 340 L140 392 H88Z" fill="#3F7FD0"/></g>' +
+  '<g id="m-pijama-p" class="prenda"><path d="M89 294 Q150 308 211 294 L212 396 H160 L150 340 L140 396 H88Z" fill="#B9A6EC"/><path d="M95 340 H140 M95 362 H140 M160 340 H207 M160 362 H207 M95 384 H140 M160 384 H207" stroke="#fff" stroke-width="7" opacity=".7"/></g>' +
+  '<g id="m-calcetines" class="prenda" fill="#fff" stroke="#ddd" stroke-width="2"><ellipse cx="112" cy="402" rx="26" ry="15" class="izq"/><ellipse cx="188" cy="402" rx="26" ry="15" class="der"/></g>' +
+  '<g id="m-zapatos" class="prenda" fill="#E53935"><path class="izq" d="M86 400 Q88 386 112 386 Q138 386 138 404 Q138 418 112 418 Q86 418 86 400Z"/><path class="der" d="M162 404 Q162 386 188 386 Q212 386 214 400 Q214 418 188 418 Q162 418 162 404Z"/></g>' +
+  '<g id="m-bajado"><path class="izq" d="M88 372 Q116 364 144 372 L146 392 Q116 402 86 392Z"/><path class="der" d="M156 372 Q184 364 212 372 L214 392 Q184 402 154 392Z"/></g>' +
   /* tronco */
   '<rect x="86" y="208" width="128" height="122" rx="52" class="piel"/>' +
   '<g id="m-panal"><path d="M88 286 Q150 300 212 286 L214 322 Q150 360 86 322Z" fill="#fff" stroke="#D5DDE2" stroke-width="3"/><ellipse id="m-caca" cx="150" cy="322" rx="30" ry="13" fill="#8D6E63"/><ellipse id="m-pis" cx="150" cy="318" rx="34" ry="15" fill="#FFE066" opacity=".85"/></g>' +
+  '<g id="m-braga"><path d="M88 288 Q150 302 212 288 L214 316 Q184 322 168 344 Q150 352 132 344 Q116 322 86 316Z" fill="#FFD54F" stroke="#F2B01E" stroke-width="3"/><path d="M88 291 Q150 305 212 291" fill="none" stroke="#F28C28" stroke-width="6"/><g fill="#F28C28"><circle cx="116" cy="310" r="4"/><circle cx="150" cy="320" r="4"/><circle cx="184" cy="310" r="4"/><circle cx="150" cy="338" r="3.5"/></g></g>' +
   '<g id="m-camiseta" class="prenda"><path d="M84 236 Q86 206 120 204 H180 Q214 206 216 236 V296 Q150 312 84 296Z" fill="#E8505B"/><path d="M128 204 Q150 222 172 204" fill="none" stroke="#fff" stroke-width="5"/></g>' +
   '<g id="m-pijama-t" class="prenda"><path d="M84 236 Q86 206 120 204 H180 Q214 206 216 236 V300 Q150 316 84 300Z" fill="#B9A6EC"/><path d="M90 232 H210 M88 256 H212 M88 280 H212" stroke="#fff" stroke-width="7" opacity=".7"/><circle cx="150" cy="236" r="5" fill="#fff"/><circle cx="150" cy="262" r="5" fill="#fff"/></g>' +
   '<g id="m-abrigo" class="prenda"><path d="M80 232 Q82 202 118 200 H182 Q218 202 220 232 V306 Q150 320 80 306Z" fill="#2E9D6B"/><path d="M150 206 V312" stroke="#1E6E4B" stroke-width="4"/><circle cx="138" cy="236" r="6" fill="#FDD835"/><circle cx="138" cy="264" r="6" fill="#FDD835"/><circle cx="138" cy="292" r="6" fill="#FDD835"/></g>' +
@@ -1356,16 +1395,21 @@ var MUNYECO_SVG = '<svg viewBox="0 0 300 430" aria-hidden="true">' +
   '<g id="m-chupete" class="prenda"><ellipse cx="150" cy="180" rx="26" ry="13" fill="#4FC3F7"/><circle cx="150" cy="186" r="9" fill="none" stroke="#0288D1" stroke-width="5"/></g>' +
   '<g id="m-tirita" class="prenda"><rect x="120" y="76" width="60" height="20" rx="9" transform="rotate(-14 150 86)" fill="#F7C99B"/><rect x="140" y="78" width="20" height="16" transform="rotate(-14 150 86)" fill="#E9B07E"/></g>' +
   '<g id="m-manta" class="prenda"><path d="M30 236 Q150 210 270 236 V414 Q150 428 30 414Z" fill="#7986CB"/><g fill="#fff" opacity=".55"><circle cx="80" cy="280" r="7"/><circle cx="150" cy="300" r="7"/><circle cx="220" cy="280" r="7"/><circle cx="110" cy="350" r="7"/><circle cx="190" cy="350" r="7"/><circle cx="150" cy="392" r="7"/></g></g>' +
+  '<g id="m-s-caca" fill="#8D5A3B"><ellipse cx="150" cy="417" rx="22" ry="8"/><ellipse cx="150" cy="407" rx="15" ry="7"/><path d="M140 403 Q143 390 153 388 Q150 396 159 403Z"/></g>' +
   '</svg>';
 
-var M = { ropa: [], ultima: null, dormido: false, malito: false, tExpr: null };
+var M = { ropa: [], ultima: null, dormido: false, malito: false, tExpr: null,
+  abajo: 'panal',                      // 'panal', 'braga' (ropa interior) o null
+  sentado: false, bajado: false,       // en el váter / con el pantalón bajado
+  taza: {}, suelo: {}, panal: {},      // dónde hay pis o caca
+  paso: 0 };
 var ORDEN_ROPA = ['calcetines', 'pantalon', 'camiseta', 'zapatos', 'abrigo', 'gorro'];
 function esc_() { return document.getElementById('escenario'); }
 function capa(id, on) { var e = document.getElementById('m-' + id); if (e) e.style.display = on ? '' : 'none'; }
 function estado(cls, on) { esc_().classList.toggle(cls, on); }
 function iniciarMunyeco() {
   var m = document.getElementById('munyeco'); if (m.innerHTML) return;
-  m.innerHTML = MUNYECO_SVG; pintarRopa(); ponerCara(); capa('caca', false); capa('pis', false); capa('lazo', op.genero === 'a');
+  m.innerHTML = MUNYECO_SVG; pintarRopa(); ponerCara(); capa('lazo', op.genero === 'a');
 }
 function pintarRopa() {
   ['pantalon', 'calcetines', 'zapatos', 'camiseta', 'abrigo', 'gorro', 'babero', 'chupete', 'tirita', 'manta'].forEach(function (p) { capa(p, M.ropa.indexOf(p) >= 0); });
@@ -1373,6 +1417,68 @@ function pintarRopa() {
   var manga = M.ropa.indexOf('abrigo') >= 0 ? '#2E9D6B' : M.ropa.indexOf('camiseta') >= 0 ? '#E8505B' : pij ? '#B9A6EC' : null;
   capa('mangas', !!manga); if (manga) document.querySelectorAll('#m-mangas .color-manga').forEach(function (e) { e.setAttribute('fill', manga); });
   capa('banera', esc_().classList.contains('bano'));
+  pintarAbajo(pij);
+}
+/* Pañal, ropa interior, váter y lo que haya dentro o en el suelo */
+function pintarAbajo(pij) {
+  var pant = M.ropa.indexOf('pantalon') >= 0, enVater = op.escena === 'vater';
+  if (M.bajado) { capa('pantalon', false); capa('pijama-p', false); }
+  capa('bajado', M.bajado && (pant || pij));
+  document.getElementById('m-bajado').setAttribute('fill', pij ? '#B9A6EC' : '#3F7FD0');
+  capa('panal', M.abajo === 'panal'); capa('braga', M.abajo === 'braga' && (M.bajado || !(pant || pij)));
+  capa('caca', !!M.panal.caca); capa('pis', !!M.panal.pis);
+  capa('s-caca', !!M.suelo.caca); capa('s-pis', !!M.suelo.pis);
+  capa('d-caca', !!M.taza.caca); capa('d-pis', !!M.taza.pis);
+  capa('trono', enVater); capa('vater', op.sitio !== 'orinal'); capa('orinal', op.sitio === 'orinal'); capa('aguita', op.sitio !== 'orinal');
+  /* De pie, el váter está al lado; sentado, debajo */
+  estado('junto-vater', enVater && !M.sentado);
+  var svg = document.querySelector('#munyeco svg');
+  svg.setAttribute('viewBox', enVater && !M.sentado ? '0 0 478 430' : '0 0 300 430');
+  document.getElementById('m-trono').setAttribute('transform', M.sentado ? '' : 'translate(258 84) scale(.8)');
+  [['izq', -34], ['der', 34]].forEach(function (l) {
+    Array.prototype.forEach.call(svg.querySelectorAll('.' + l[0]), function (e) { e.setAttribute('transform', M.sentado ? 'translate(' + l[1] + ' 0)' : ''); });
+  });
+}
+/* Al cambiar de escena */
+function entrarEscena(id) {
+  if (M.escena !== id) {
+    M.escena = id;
+    if (id === 'vater') { estado('bano', false); despertar(); quitarPuesto('manta'); empezarVater(); }
+    else { if (M.bajado && !M.abajo) M.abajo = 'braga'; M.sentado = false; M.bajado = false; M.taza = {}; M.suelo = {}; if (id === 'panal' && M.abajo !== 'panal') M.abajo = 'panal'; }
+  }
+  pintarRopa(); ponerCara();
+}
+function empezarVater() { M.abajo = op.lleva; M.sentado = false; M.bajado = false; M.taza = {}; M.suelo = {}; M.panal = {}; M.paso = 0; estado('peste', false); }
+function sentarse() { despertar(); estado('bano', false); limpiarPanal(); M.abajo = null; M.bajado = true; M.sentado = true; pintarRopa(); }
+function levantarse() { if (M.sentado) { M.sentado = false; pintarRopa(); } }
+/* Pis o caca: en el váter si está sentado, en el pañal si lo lleva y, si no, se le escapa */
+function hacer(q) {
+  if (M.sentado) {
+    expresion('abierta', 900); objeto(q === 'caca' ? '💩' : '💧', 50, 80, 1050, 'cae');
+    setTimeout(function () { if (!M.sentado) return; M.taza[q] = true; pintarRopa(); expresion('sonrisa', 1500); lluvia('✨', 4, 40); }, 950);
+    return '¡{B} hace ' + (q === 'caca' ? 'caca' : 'pipí') + ' en {V}!';
+  }
+  if (M.abajo === 'panal') {
+    M.panal[q] = true; pintarRopa();
+    if (q === 'caca') { estado('peste', true); expresion('asco', 1600); }
+    return '¡{B} se ha hecho ' + (q === 'caca' ? 'caca' : 'pis') + '!';
+  }
+  M.suelo[q] = true; pintarRopa(); expresion('triste', 2000);
+  return '¡Uy! Se le ha escapado ' + (q === 'caca' ? 'la caca' : 'el pis') + '. No pasa nada.';
+}
+/* Los pasos del váter: el tablero ilumina el siguiente */
+var PASOS = [['ganas'], ['quitar el pañal'], ['sentar'], ['pipí', 'caca', 'no sale'], ['papel'], ['calzoncillos'], ['cadena'], ['lavar las manos'], ['¡muy bien!']];
+function avanzar(base) {
+  if (op.escena !== 'vater') return;
+  if (base === 'no sale') M.paso = 5;
+  else if (base === 'se ha escapado') M.paso = 4;
+  else if ((base === 'pipí' || base === 'caca') && op.modo === 'pantalla' && !M.sentado) { if (M.abajo !== 'panal') M.paso = 4; }
+  else PASOS.forEach(function (p, i) { if (p.indexOf(base) >= 0) M.paso = i + 1; });
+  iluminar();
+}
+function iluminar() {
+  var sig = op.escena === 'vater' && op.guia === 'si' ? PASOS[M.paso] || [] : [];
+  Array.prototype.forEach.call(document.querySelectorAll('#tablero .picto'), function (c) { c.classList.toggle('siguiente', sig.indexOf(c.dataset.base) >= 0); });
 }
 /* Cara de base: dormido, malito o contento */
 function ponerCara(expr) {
@@ -1384,7 +1490,7 @@ function ponerCara(expr) {
 }
 function expresion(e, ms) { clearTimeout(M.tExpr); ponerCara(e); M.tExpr = setTimeout(function () { ponerCara(); }, ms || 1800); }
 function quitarPuesto(p) { M.ropa = M.ropa.filter(function (x) { return x !== p; }); }
-function poner(p) { if (M.ropa.indexOf(p) < 0) M.ropa.push(p); if (p === 'pijama') ['camiseta', 'pantalon', 'abrigo'].forEach(quitarPuesto); if (p === 'camiseta' || p === 'pantalon') quitarPuesto('pijama'); pintarRopa(); ponerCara(); }
+function poner(p) { if (M.ropa.indexOf(p) < 0) M.ropa.push(p); if (p === 'pijama') ['camiseta', 'pantalon', 'abrigo'].forEach(quitarPuesto); if (p === 'camiseta' || p === 'pantalon') quitarPuesto('pijama'); if (p === 'pijama' || p === 'pantalon') { M.bajado = false; M.sentado = false; } pintarRopa(); ponerCara(); }
 function alternar(p) { if (M.ropa.indexOf(p) >= 0) quitarPuesto(p); else return poner(p); pintarRopa(); ponerCara(); }
 /* Objetos que aparecen un momento sobre el escenario */
 function objeto(emoji, x, y, ms, anim) {
@@ -1397,7 +1503,7 @@ function sacude(cls) { var m = document.getElementById('munyeco'); m.classList.r
 function despertar() { if (M.dormido) { M.dormido = false; estado('noche', false); } }
 function bocadillo(t) { var b = document.getElementById('bocadillo'); b.textContent = t; b.classList.remove('ver'); void b.offsetWidth; b.classList.add('ver'); }
 function comer(emoji) { despertar(); quitarPuesto('chupete'); pintarRopa(); objeto(emoji, 50, 36, 1600, 'a-la-boca'); var k = 0, t = setInterval(function () { ponerCara(k++ % 2 ? 'sonrisa' : 'abierta'); if (k > 6) { clearInterval(t); ponerCara(); } }, 220); }
-function limpiarPanal() { capa('caca', false); capa('pis', false); estado('peste', false); }
+function limpiarPanal() { M.panal = {}; M.suelo = {}; pintarRopa(); estado('peste', false); }
 
 /* Qué hace cada palabra. La frase la dice la voz y sale en el bocadillo. */
 var ACC = {
@@ -1418,18 +1524,38 @@ var ACC = {
   '¡puaj!': function () { expresion('asco', 1800); sacude('niega'); return '¡Puaj!'; },
   'babero': function () { alternar('babero'); return 'El babero.'; },
   /* pañal */
-  'cambiar el pañal': function () { limpiarPanal(); objeto('🧷', 70, 70); lluvia('✨', 5, 50); return 'Le cambiamos el pañal. ¡Ya está limpi{o}!'; },
-  'pañal': function () { lluvia('✨', 3, 55); return 'El pañal.'; },
-  'caca': function () { capa('caca', true); estado('peste', true); expresion('asco', 1600); return '¡{B} se ha hecho caca!'; },
-  'pis': function () { capa('pis', true); return '¡{B} se ha hecho pis!'; },
+  'cambiar el pañal': function () { limpiarPanal(); M.abajo = 'panal'; M.bajado = false; pintarRopa(); objeto('🧷', 70, 70); lluvia('✨', 5, 50); return 'Le cambiamos el pañal. ¡Ya está limpi{o}!'; },
+  'pañal': function () { limpiarPanal(); M.abajo = M.abajo === 'panal' ? null : 'panal'; pintarRopa(); lluvia('✨', 3, 55); return M.abajo ? 'Le ponemos el pañal.' : 'Le quitamos el pañal.'; },
+  'caca': function () { return hacer('caca'); },
+  'pis': function () { return hacer('pis'); },
   'toallita': function () { objeto('🧻', 50, 72, 1600, 'frota'); return 'Con la toallita.'; },
   'crema': function () { objeto('🧴', 50, 72, 1600, 'frota'); return 'Un poco de crema.'; },
-  'se ha hecho': function () { capa('caca', true); estado('peste', true); expresion('asco', 1600); return '¡Se ha hecho caca!'; },
+  'se ha hecho': function () { return hacer('caca').replace('{B} se', 'Se'); },
   '¡qué peste!': function () { estado('peste', true); expresion('asco', 1600); return '¡Qué peste!'; },
-  'sucio': function () { capa('caca', true); estado('peste', true); return 'Está suci{o}.'; },
+  'sucio': function () { hacer('caca'); return 'Está suci{o}.'; },
   'limpio': function () { limpiarPanal(); lluvia('✨', 5, 50); return '¡Ya está limpi{o}!'; },
   'culete': function () { objeto('👉', 30, 72); return 'El culete.'; },
-  'a la basura': function () { limpiarPanal(); objeto('🗑️', 78, 72, 1600); return '¡A la basura!'; },
+  'a la basura': function () { var p = M.abajo === 'panal'; limpiarPanal(); if (p) { M.abajo = null; pintarRopa(); } objeto('🗑️', 78, 72, 1600); return p ? '¡El pañal, a la basura!' : '¡A la basura!'; },
+  /* váter */
+  'ganas': function () { levantarse(); if (M.paso >= PASOS.length) empezarVater(); pintarRopa(); despertar(); sacude('tiembla'); expresion('abierta', 1800); objeto('🚽', 24, 22, 2200); return '{B} tiene ganas. ¡Corre, {al}!'; },
+  'quitar el pañal': function () {
+    var p = M.abajo; limpiarPanal(); M.abajo = null; M.bajado = true; pintarRopa(); lluvia('✨', 3, 55);
+    return p === 'panal' ? 'Le quitamos el pañal.' : p === 'braga' ? 'Le bajamos {R}.' : 'Ya no lleva nada.';
+  },
+  'sentar': function () { sentarse(); return '{B} se sienta en {V}.'; },
+  'pipí': function () { return hacer('pis'); },
+  'no sale': function () { objeto('⏳', 76, 24, 2000); expresion('sonrisa', 1800); return 'Hoy no sale. No pasa nada, luego probamos otra vez.'; },
+  'papel': function () { var s = M.suelo.pis || M.suelo.caca; objeto('🧻', M.sentado ? 50 : 34, s ? 92 : 72, 1600, 'frota'); limpiarPanal(); return s ? 'Lo limpiamos y ya está.' : 'Se limpia con papel.'; },
+  'calzoncillos': function () { limpiarPanal(); M.sentado = false; M.bajado = false; M.abajo = 'braga'; pintarRopa(); ponerCara(); lluvia('✨', 4, 50); return 'Le ponemos {R}.'; },
+  'cadena': function () {
+    levantarse();
+    var g = document.getElementById('m-dentro'); g.classList.add('tirando'); lluvia('🫧', 4, 55);
+    setTimeout(function () { M.taza = {}; pintarRopa(); g.classList.remove('tirando'); }, 1250);
+    return op.sitio === 'orinal' ? 'Vaciamos el orinal en el váter. ¡Adiós!' : 'Tiramos de la cadena. ¡Adiós!';
+  },
+  'lavar las manos': function () { levantarse(); objeto('🧼', 22, 62, 1800, 'frota'); lluvia('🫧', 7, 45); return 'Se lava las manos.'; },
+  'se ha escapado': function () { levantarse(); if (M.abajo === 'panal') M.abajo = null; return hacer('pis'); },
+  '¡muy bien!': function () { levantarse(); expresion('sonrisa'); lluvia('⭐', 8, 10); CAA.sonido('exito'); return '¡Muy bien! ¡Qué mayor!'; },
   /* baño */
   'bañar': function () { despertar(); estado('bano', true); pintarRopa(); lluvia('🫧', 6, 55); return 'Vamos a bañar{le}.'; },
   'lavar': function () { lluvia('🫧', 6, 10); return 'Le lavamos.'; },
@@ -1469,7 +1595,7 @@ var ACC = {
   'cabeza': function () { objeto('👉', 26, 20); expresion('triste', 1500); return 'Le duele la cabeza.'; },
   '¡ya está bien!': function () { M.malito = false; estado('fiebre', false); expresion('sonrisa'); lluvia('✨', 5); return '¡Ya está bien!'; },
   /* vestir */
-  'vestir': function () { ['calcetines', 'pantalon', 'camiseta', 'zapatos'].forEach(poner); lluvia('✨', 3); return 'Le vestimos.'; },
+  'vestir': function () { if (!M.abajo) M.abajo = 'braga'; ['calcetines', 'pantalon', 'camiseta', 'zapatos'].forEach(poner); lluvia('✨', 3); return 'Le vestimos.'; },
   'poner': function () { var p = ORDEN_ROPA.find(function (x) { return M.ropa.indexOf(x) < 0; }); if (p) poner(p); return 'Le ponemos ' + (p ? NOMBRE_ROPA[p] : 'la ropa') + '.'; },
   'quitar': function () { var p = M.ropa.slice().reverse().find(function (x) { return ORDEN_ROPA.indexOf(x) >= 0 || x === 'pijama'; }); if (p) { quitarPuesto(p); pintarRopa(); ponerCara(); } return 'Le quitamos ' + (p ? NOMBRE_ROPA[p] : 'la ropa') + '.'; },
   'camiseta': function () { poner('camiseta'); return 'La camiseta.'; },
@@ -1485,7 +1611,8 @@ var ACC = {
 var NOMBRE_ROPA = { calcetines: 'los calcetines', pantalon: 'el pantalón', camiseta: 'la camiseta', zapatos: 'los zapatos', abrigo: 'el abrigo', gorro: 'el gorro', pijama: 'el pijama' };
 function frasePantalla(t) {
   var fem = op.genero === 'a';
-  return t.replace('{B}', fem ? 'La bebé' : 'El bebé').replace(/\{o\}/g, fem ? 'a' : 'o').replace('{le}', 'le');
+  return t.replace('{B}', fem ? 'La bebé' : 'El bebé').replace(/\{o\}/g, fem ? 'a' : 'o').replace('{le}', 'le')
+    .replace('{R}', fem ? 'las braguitas' : 'los calzoncillos').replace('{V}', op.sitio === 'orinal' ? 'el orinal' : 'el váter').replace('{al}', op.sitio === 'orinal' ? 'al orinal' : 'al váter');
 }
 /* El niño toca una palabra: el muñeco lo hace */
 function accion(base) {
@@ -1494,15 +1621,20 @@ function accion(base) {
   if (base !== 'dormir' && base !== '¡buenas noches!' && base !== 'acostar' && base !== 'manta' && base !== 'chupete' && base !== '¡shhh!' && base !== 'cuento' && base !== 'cantar' && base !== 'cuna' && base !== 'besito') despertar();
   M.ultima = base;
   var t = frasePantalla(f() || '');
+  avanzar(base);
   if (t) { bocadillo(t); CAA.hablar(t); }
 }
 /* Tocar en el muñeco lo que lleva puesto (o la bañera) lo quita */
 var QUITABLES = { banera: 'la bañera', babero: 'el babero', chupete: 'el chupete', tirita: 'la tirita', manta: 'la manta',
-  calcetines: 1, pantalon: 1, camiseta: 1, zapatos: 1, abrigo: 1, gorro: 1, 'pijama-t': 'pijama', 'pijama-p': 'pijama', mangas: 1, caca: 1, pis: 1 };
+  calcetines: 1, pantalon: 1, camiseta: 1, zapatos: 1, abrigo: 1, gorro: 1, 'pijama-t': 'pijama', 'pijama-p': 'pijama', mangas: 1, caca: 1, pis: 1,
+  panal: 1, braga: 1, suelo: 1, 's-caca': 1, trono: 1 };
 function quitarTocado(id) {
   var t;
   if (id === 'banera') { estado('bano', false); t = 'Quitamos la bañera.'; }
-  else if (id === 'caca' || id === 'pis') { limpiarPanal(); lluvia('✨', 4, 50); t = '¡Ya está limpi{o}!'; }
+  else if (id === 'trono') { if (M.sentado) { levantarse(); t = '{B} se levanta.'; } else { accion('sentar'); return; } }
+  else if (id === 'panal') { if (op.escena === 'vater') { accion('quitar el pañal'); return; } limpiarPanal(); M.abajo = null; t = 'Le quitamos el pañal.'; }
+  else if (id === 'braga') { if (op.escena === 'vater') { accion('quitar el pañal'); return; } M.abajo = null; t = 'Le quitamos {R}.'; }
+  else if (id === 'caca' || id === 'pis' || id === 'suelo' || id === 's-caca') { limpiarPanal(); lluvia('✨', 4, 50); t = '¡Ya está limpi{o}!'; }
   else {
     var p = QUITABLES[id] === 'pijama' ? 'pijama' : id;
     if (id === 'mangas') p = ['abrigo', 'camiseta', 'pijama'].filter(function (x) { return M.ropa.indexOf(x) >= 0; })[0];
@@ -1549,6 +1681,17 @@ var ESCENAS = [
       [{ t: 'cambiar el pañal', b: 'cambiar pañal', cl: 'cambiarle el pañal', k: 'accion', e: '🔄', verbo: true }, { t: 'pañal', a: 'el', k: 'cosa', e: '🩲' }, { t: 'caca', k: 'cosa', e: '💩' }, { t: 'pis', k: 'cosa', e: '💦' }, { t: 'toallita', a: 'la', k: 'cosa', e: '🧻' }, { t: 'crema', a: 'la', k: 'cosa', e: '🧴' }],
       [{ t: 'se ha hecho', b: 'hacer caca', k: 'accion', e: '😳' }, { t: '¡qué peste!', b: 'oler mal', d: 'qué peste', k: 'social', e: '🤢' }, { t: 'sucio', g: true, k: 'describe', e: '🟤' }, { t: 'limpio', g: true, k: 'describe', e: '✨' }, { t: 'culete', b: 'culo', k: 'cosa', e: '👶' }, { t: 'a la basura', b: 'basura', k: 'lugar', e: '🗑️' }]
     ] },
+  { id: 'vater', t: 'Váter', e: '🚽', c: '#E4F0D8', d: 'pipí, caca, adiós pañal',
+    pista: 'Haz la rutina siempre en el mismo orden. Si se escapa, sin reñir al muñeco: «¡UY! SE HA ESCAPADO… no pasa nada». Y si no sale, también vale: lo importante es sentarse.',
+    filas: [
+      [{ t: 'ganas', b: 'tener ganas de ir al váter', k: 'describe', e: '😣' },
+       { t: 'quitar el pañal', cl: 'quitarle el pañal', k: 'accion', e: '🧷', verbo: true, braga: { t: 'bajar la ropa', cl: 'bajarle la ropa', e: '👖' } },
+       { t: 'sentar', d: 'sentar en el váter', b: 'sentar en el váter', cl: 'sentarle en el váter', k: 'accion', e: '🚽', orinal: { d: 'sentar en el orinal', b: 'sentar en el orinal', cl: 'sentarle en el orinal' } },
+       { t: 'pipí', b: 'pipí en el váter', k: 'cosa', e: '💧' }, { t: 'caca', b: 'caca en el váter', k: 'cosa', e: '💩' }, { t: 'no sale', b: 'esperar', k: 'no', e: '⏳' }],
+      [{ t: 'papel', a: 'el', b: 'papel higiénico', k: 'cosa', e: '🧻' }, { t: 'calzoncillos', a: 'los', k: 'cosa', e: '🩲', fem: { t: 'braguitas', a: 'las' } },
+       { t: 'cadena', d: 'tirar de la cadena', b: 'tirar de la cadena', k: 'accion', e: '🌀', orinal: { t: 'vaciar', d: 'vaciar el orinal' } },
+       { t: 'lavar las manos', cl: 'lavarle las manos', k: 'accion', e: '🧼' }, { t: 'se ha escapado', b: 'se ha escapado el pis', k: 'social', e: '💦' }, { t: '¡muy bien!', d: 'muy bien', k: 'social', e: '⭐' }]
+    ] },
   { id: 'bano', t: 'Baño', e: '🛁', c: '#DDF5F7', d: 'bañera, jabón, toalla',
     pista: 'Toca el agua con la mano antes de meter al bebé: «¡QUÉ FRÍO!» o «¡QUÉ BIEN!». Deja que elija qué lavar: ¿PELO o PIES?',
     filas: [
@@ -1574,13 +1717,15 @@ var ESCENAS = [
       [{ t: 'calcetines', a: 'los', k: 'cosa', e: '🧦' }, { t: 'abrigo', a: 'el', k: 'cosa', e: '🧥' }, { t: 'gorro', a: 'el', k: 'cosa', e: '🧢' }, { t: 'frío', k: 'describe', e: '🥶' }, { t: 'calor', k: 'describe', e: '🥵' }, { t: '¡qué guapo!', g: true, b: 'guapo', d: 'qué guapo', k: 'social', e: '😍' }]
     ] }
 ];
-var op = Object.assign({ genero: 'o', escena: 'comer', modo: 'real' }, CAA.leer('caa-munecos') || {});
+var op = Object.assign({ genero: 'o', escena: 'comer', modo: 'real', sitio: 'vater', lleva: 'panal', guia: 'si' }, CAA.leer('caa-munecos') || {});
 var NUCLEO_PANTALLA = [[{ t: 'más', k: 'describe', e: '➕' }, { t: 'otra vez', k: 'describe', e: '🔁' }, { t: 'no', k: 'no', e: '🚫' }, { t: '¡ya está!', b: 'terminado', k: 'social', e: '✅', d: 'ya está' }]];
 function $(id) { return document.getElementById(id); }
 
 /* Palabra según muñeco o muñeca (el pictograma se busca siempre con la forma de serie) */
 function adaptar(it) {
-  var x = Object.assign({}, it), fem = op.genero === 'a';
+  var fem = op.genero === 'a';
+  it = Object.assign({}, it, fem ? it.fem : null, op.sitio === 'orinal' ? it.orinal : null, op.lleva === 'braga' ? it.braga : null);
+  var x = Object.assign({}, it);
   if (!x.b) x.b = it.t;
   if (it.bebe && fem) x.t = 'la bebé';
   if (it.g && fem) { x.t = it.t.replace(/o(!?)$/, 'a$1'); if (it.d) x.d = it.d.replace(/o$/, 'a'); }
@@ -1614,6 +1759,13 @@ ESCENAS.forEach(function (s) {
   $('lista-escenas').appendChild(b);
 });
 pintarGenero(); pintarModo();
+/* Opciones de la escena del váter */
+['sitio', 'lleva', 'guia'].forEach(function (n) {
+  var g = $('op-' + n);
+  function pintar() { g.querySelectorAll('button').forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.v === op[n] ? 'true' : 'false'); }); }
+  g.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; op[n] = b.dataset.v; CAA.guardar('caa-munecos', op); M.escena = null; pintar(); });
+  pintar();
+});
 
 /* ════════════════ Tablero ════════════════ */
 var frase = [];
@@ -1648,14 +1800,15 @@ function pintarTablero() {
     if (op.modo !== 'pantalla' && i === NUCLEO.length) t.insertAdjacentHTML('beforeend', '<div class="separa" aria-hidden="true"></div>');
     var f = document.createElement('div'); f.className = 'scan-fila';
     fila.forEach(function (it0) {
-      var it = adaptar(it0), c = CAA.celda(it);
-      c.onclick = function () { pulso(c); if (op.modo === 'pantalla') accion(it0.t); else { CAA.hablar(it.d || it.t); anadir(it); } };
+      var it = adaptar(it0), c = CAA.celda(it); c.dataset.base = it0.t;
+      c.onclick = function () { pulso(c); if (op.modo === 'pantalla') accion(it0.t); else { CAA.hablar(it.d || it.t); anadir(it); avanzar(it0.t); } };
       f.appendChild(c);
     });
     t.appendChild(f);
   });
   $('pista').innerHTML = '💡 ' + esc.pista;
-  if (op.modo === 'pantalla') iniciarMunyeco();
+  if (op.modo === 'pantalla') { iniciarMunyeco(); entrarEscena(esc.id); } else if (esc.id === 'vater') M.paso = 0;
+  iluminar();
   CAA.scan.reiniciar();
 }
 function pintarFrase() {
@@ -1680,11 +1833,12 @@ function imprimir(lista) {
   var z = $('impresion'); z.innerHTML = '';
   lista.forEach(function (esc) {
     var h = document.createElement('div'); h.className = 'hoja-imp';
-    h.innerHTML = '<h1>' + esc.e + ' Jugamos con el muñeco · ' + esc.t + '</h1><div class="imp-tablero"></div>' +
-      '<p class="imp-pie" style="font-size:9pt;color:#333">Tablero para modelar y practicar el juego: no sustituye al comunicador del niño.</p>' +
+    h.innerHTML = '<h1>' + esc.e + (esc.pasos ? ' ' : ' Jugamos con el muñeco · ') + esc.t + '</h1><div class="imp-tablero' + (esc.pasos ? ' pasos' : '') + '"></div>' +
+      (esc.pasos ? '' : '<p class="imp-pie" style="font-size:9pt;color:#333">Tablero para modelar y practicar el juego: no sustituye al comunicador del niño.</p>') +
       '<p class="imp-pie">Pictogramas: Sergio Palao · ARASAAC (Gobierno de Aragón) · CC BY-NC-SA · © Creado por Inma Merino Rus · manosconmuchoquecontar.github.io</p>';
     var it = h.querySelector('.imp-tablero');
-    filas(esc, true).forEach(function (f) { f.forEach(function (x) { var c = CAA.celda(adaptar(x)); c.classList.remove('scan'); it.appendChild(c); }); });
+    if (esc.pasos) esc.pasos.forEach(function (x, i) { var c = CAA.celda(x); c.classList.remove('scan'); c.insertAdjacentHTML('beforeend', '<span class="num">' + (i + 1) + '</span>'); it.appendChild(c); });
+    else filas(esc, true).forEach(function (f) { f.forEach(function (x) { var c = CAA.celda(adaptar(x)); c.classList.remove('scan'); it.appendChild(c); }); });
     z.appendChild(h);
   });
   var t0 = Date.now();
@@ -1694,6 +1848,15 @@ function imprimir(lista) {
     setTimeout(function () { window.print(); }, 150);
   })();
 }
+/* Secuencia numerada para la pared del baño */
+function imprimirPasos() {
+  var or = op.sitio === 'orinal', z;
+  var pasos = [{ t: 'me bajo la ropa', b: 'bajar la ropa', e: '👖' }, or ? { t: 'me siento en el orinal', b: 'sentar en el orinal', e: '🪣' } : { t: 'me siento en el váter', b: 'sentar en el váter', e: '🚽' },
+    { t: 'hago pipí o caca', b: 'pipí en el váter', e: '💧' }, { t: 'me limpio', b: 'papel higiénico', e: '🧻' }, { t: 'me subo la ropa', b: 'subir la ropa', e: '👖' },
+    or ? { t: 'vacío el orinal', b: 'tirar de la cadena', e: '🌀' } : { t: 'tiro de la cadena', b: 'tirar de la cadena', e: '🌀' }, { t: 'me lavo las manos', b: 'lavar las manos', e: '🧼' }, { t: '¡muy bien!', e: '⭐' }];
+  imprimir([{ e: '🚽', t: or ? 'Voy al orinal' : 'Voy al váter', pasos: pasos }]);
+}
+$('imp-pasos').onclick = imprimirPasos;
 $('imp-todas').onclick = function () { imprimir(ESCENAS); };
 $('imp-esta').onclick = function () { imprimir([escenaActual()]); };
 </script>

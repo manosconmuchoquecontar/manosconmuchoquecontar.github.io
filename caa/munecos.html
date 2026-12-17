@@ -81,7 +81,7 @@ body.caa-contraste .caa-marca { background: #FFE14D; color: #000; }
 .picto .img { width: 100%; flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; }
 .picto .img img { max-width: 100%; max-height: 100%; object-fit: contain; }
 .picto .img .emoji { font-size: clamp(28px, 5vw, 56px); line-height: 1; }
-.picto .txt { width: 100%; overflow: hidden; text-overflow: ellipsis; }
+.picto .txt { width: 100%; overflow: hidden; text-overflow: ellipsis; padding: .4em 0 .25em; margin: -.4em 0 -.25em; } /* sitio para tildes y ñ, sin mover nada */
 .picto.persona { background: var(--k-persona); } .picto.accion { background: var(--k-accion); }
 .picto.cosa { background: var(--k-cosa); } .picto.describe { background: var(--k-describe); }
 .picto.social { background: var(--k-social); } .picto.no { background: var(--k-no); }
@@ -266,7 +266,7 @@ body.caa-contraste .caa-letra, body.caa-contraste .caa-barra .btn-icono { backgr
   .tablero .separa { height: 4px; background: var(--border); border-radius: 4px; margin: .1rem 0; }
   .tablero .picto { height: clamp(74px, calc((100vh - 335px) / 4), 140px); padding: 4px; border-radius: 12px; }
   .tablero .picto .img .emoji { font-size: clamp(24px, 4.6vh, 42px); }
-  .tablero .picto .txt { font-size: clamp(11px, 1.9vh, 17px); line-height: 1.05; }
+  .tablero .picto .txt { font-size: clamp(11px, 1.9vh, 17px); line-height: 1.28; }
   .tablero .picto.siguiente { outline: 5px solid #F28C28; outline-offset: -2px; box-shadow: 0 0 16px 3px rgba(242,140,40,.65); position: relative; z-index: 1; }
   .picto.pulsado { animation: pulso .6s ease-out; }
   @keyframes pulso { 0% { box-shadow: 0 0 0 0 rgba(42,157,143,.7); transform: scale(1.05); } 100% { box-shadow: 0 0 0 16px rgba(42,157,143,0); transform: scale(1); } }
@@ -298,7 +298,8 @@ body.caa-contraste .caa-letra, body.caa-contraste .caa-barra .btn-icono { backgr
   @media (max-width: 700px) {
     .tablero .scan-fila { gap: .25rem; }
     .tablero .picto { height: 70px; border-width: 1.5px; border-radius: 8px; }
-    .tablero .picto .txt { font-size: 9.5px; }
+    .tablero .picto { padding: 3px 1px; }
+    .tablero .picto .txt { font-size: 9.5px; letter-spacing: -.02em; }
     .pestana { font-size: 12px; padding: .3rem .5rem; } .pestana .e { font-size: 1.1rem; }
   }
   @media (max-height: 520px) {
